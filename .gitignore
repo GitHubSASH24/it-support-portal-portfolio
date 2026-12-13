@@ -235,3 +235,6 @@ instance/session-secret.key
 
 # Local patch downloads
 /portal_patches/
+
+# Local ignored files
+/.vscode/settings.json
