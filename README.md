@@ -51,6 +51,8 @@ The local database and session key are generated in `instance/`, which Git ignor
 
 The portfolio demo uses fictional accounts and a small example knowledge base. The optional model requires separate training data. Its usefulness on real requests needs independent evaluation on authorised, de-identified examples. Keep training data separate from evaluation data and record results by category, especially for ambiguous requests.
 
+After training, run `python evaluate_classifier.py training.csv held-out.csv instance/classifier.joblib` in the ML environment. The command rejects normalised description overlap and reports held-out accuracy for both routing modes, overall and by category. Use a trusted model you trained with the supplied training CSV.
+
 For usability testing, ask participants to find an article, follow its guidance and escalate an unresolved issue. Record task completion, time and points of confusion. Review guidance relevance separately from classifier accuracy.
 
 Institutional sign-in, external notifications, hosting, backups and monitoring require deployment choices and service access. The included local tests do not establish production readiness.
