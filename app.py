@@ -64,6 +64,9 @@ def get_guidance(category):
                source_reference
         FROM knowledge_guides
         WHERE category = ?
+          AND NOT EXISTS (SELECT 1 FROM desk_guide_state
+                          WHERE desk_guide_state.guide_id = knowledge_guides.guide_id
+                            AND state != 'PUBLISHED')
         ORDER BY guide_id
         LIMIT 1
         """,
@@ -99,6 +102,22 @@ from staff_dashboard import dashboard
 app.register_blueprint(dashboard)
 from portal_feedback import configure_feedback, error_page
 configure_feedback(app)
+from support_desk import desk
+app.register_blueprint(desk)
+
+
+@app.cli.command("upgrade-desk")
+def upgrade_desk():
+    """Add help desk tables to an existing portal database."""
+    from contextlib import closing
+    import click
+    if not DATABASE.is_file():
+        raise click.ClickException("Run python init_db.py to create a fresh database.")
+    with closing(sqlite3.connect(DATABASE)) as db:
+        db.executescript("BEGIN IMMEDIATE;\n" +
+                         (Path(app.root_path) / "schema.sql").read_text(encoding="utf-8") +
+                         "\nCOMMIT;")
+    click.echo("Help desk schema is ready.")
 
 
 @app.get("/")

@@ -56,6 +56,13 @@
                     {% endfor %}
                 </select>
             </label>
+            <label>Assignment
+                <select name="queue">
+                    <option value="">Everyone</option>
+                    <option value="mine" {% if queue == 'mine' %}selected{% endif %}>My tickets</option>
+                    <option value="unassigned" {% if queue == 'unassigned' %}selected{% endif %}>Unassigned</option>
+                </select>
+            </label>
             <button type="submit">Apply filters</button>
             <a href="{{ url_for(request.endpoint) }}">Clear filters</a>
         </form>
@@ -74,6 +81,7 @@
                             <th>Suggested Category</th>
                             <th>Corrected Category</th>
                             <th>Status</th>
+                            <th>Routing</th>
                             <th>Created (UTC)</th>
                             <th>Action</th>
                         </tr>
@@ -110,8 +118,9 @@
                                 </td>
 
                                 <td>
-                                    {{ ticket.created_at }}
+                                    {{ ticket.priority|title }} / {{ ticket.assignee_name or 'Unassigned' }}
                                 </td>
+                                <td>{{ ticket.created_at }}</td>
 
                                 <td>
 
@@ -140,11 +149,11 @@
             {% if pages > 1 %}
             <nav aria-label="Ticket pages">
                 {% if page > 1 %}
-                <a href="{{ url_for(request.endpoint, q=query, status=selected_status, category=selected_category, page=page-1) }}">Previous</a>
+                <a href="{{ url_for(request.endpoint, q=query, status=selected_status, category=selected_category, queue=queue, page=page-1) }}">Previous</a>
                 {% endif %}
                 <span>Page {{ page }} of {{ pages }}</span>
                 {% if page < pages %}
-                <a href="{{ url_for(request.endpoint, q=query, status=selected_status, category=selected_category, page=page+1) }}">Next</a>
+                <a href="{{ url_for(request.endpoint, q=query, status=selected_status, category=selected_category, queue=queue, page=page+1) }}">Next</a>
                 {% endif %}
             </nav>
             {% endif %}

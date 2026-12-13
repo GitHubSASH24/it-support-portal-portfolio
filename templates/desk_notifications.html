@@ -1,0 +1,23 @@
+{% extends 'staff_base.html' if is_staff else 'student_base.html' %}
+{% block content %}
+<h2>Updates</h2>
+<p>{{ unread }} unread</p>
+{% if unread %}
+<form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="through" value="{{ through }}">
+    <button type="submit">Mark all as read</button>
+</form>
+{% endif %}
+<ul>
+{% for item in rows %}
+<li>
+    {% if item.read_at is none %}<strong>New</strong> · {% endif %}
+    <a href="{{ url_for('desk.staff_conversation' if is_staff else 'desk.student_conversation', ticket_id=item.ticket_id) }}">Ticket #{{ item.ticket_id }} — {{ item.message }}</a>
+    <small>{{ item.created_at }} UTC</small>
+</li>
+{% else %}
+<li>No updates yet.</li>
+{% endfor %}
+</ul>
+{% endblock %}

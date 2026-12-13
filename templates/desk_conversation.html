@@ -1,0 +1,68 @@
+{% extends 'staff_base.html' if is_staff else 'student_base.html' %}
+{% block content %}
+<h2>Conversation for ticket #{{ ticket.ticket_id }}</h2>
+<p><a href="{{ url_for('dashboard.ticket_detail' if is_staff else 'students.ticket_detail', ticket_id=ticket.ticket_id) }}">Back to ticket</a></p>
+{% if is_staff %}
+<section class="panel">
+    <h3>Assignment and priority</h3>
+    <form method="post" class="portal-filters">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="route">
+        <label>Assignee
+            <select name="assignee">
+                <option value="">Unassigned</option>
+                <option value="me">Assign to me</option>
+                {% for person in staff %}
+                <option value="{{ person.user_id }}" {% if person.user_id == ticket.assignee %}selected{% endif %}>{{ person.full_name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Priority
+            <select name="priority">
+                {% for priority in priorities %}
+                <option {% if priority == ticket.priority %}selected{% endif %} value="{{ priority }}">{{ priority|title }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <button type="submit">Save routing</button>
+    </form>
+    {% if history %}
+    <details><summary>Routing history</summary><ul>
+        {% for entry in history %}
+        <li>{{ entry.created_at }} UTC · {{ entry.actor_name }} · {{ entry.old_name or 'Unassigned' }} → {{ entry.new_name or 'Unassigned' }} · {{ entry.old_priority|title }} → {{ entry.new_priority|title }}</li>
+        {% endfor %}
+    </ul></details>
+    {% endif %}
+</section>
+{% endif %}
+<section class="panel">
+    <h3>Replies</h3>
+    {% for reply in replies %}
+    <article>
+        <p><strong>{{ reply.full_name }}</strong> · {{ reply.created_at }} UTC {% if reply.internal %}· Private staff note{% endif %}</p>
+        <p class="preserve-text">{{ reply.body }}</p>
+        {% if reply.guide_id %}
+        <p><a href="{{ url_for('desk.staff_knowledge', edit=reply.guide_id) if is_staff else url_for('students.guide', guide_id=reply.guide_id) }}">Open linked guide</a></p>
+        {% endif %}
+    </article>
+    {% else %}
+    <p>No replies yet.</p>
+    {% endfor %}
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="reply">
+        <p><label for="reply-body">Reply</label></p>
+        <textarea id="reply-body" name="body" required maxlength="5000" rows="4"></textarea>
+        {% if is_staff %}
+        <p><label><input type="checkbox" name="internal" value="1"> Staff-only note</label></p>
+        <p><label>Link a published guide
+            <select name="guide_id">
+                <option value="">None</option>
+                {% for guide in guides %}<option value="{{ guide.guide_id }}">{{ guide.title }}</option>{% endfor %}
+            </select>
+        </label></p>
+        {% endif %}
+        <button type="submit">Save reply</button>
+    </form>
+</section>
+{% endblock %}

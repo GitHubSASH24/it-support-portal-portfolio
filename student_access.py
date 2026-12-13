@@ -89,6 +89,9 @@ def knowledge():
             """
             SELECT guide_id, category, title FROM knowledge_guides
             WHERE (? = '' OR category = ?)
+              AND NOT EXISTS (SELECT 1 FROM desk_guide_state
+                              WHERE desk_guide_state.guide_id = knowledge_guides.guide_id
+                                AND state != 'PUBLISHED')
               AND (? = '' OR instr(lower(title), lower(?)) > 0
                           OR instr(lower(troubleshooting_steps), lower(?)) > 0)
             ORDER BY category, title, guide_id
@@ -107,7 +110,10 @@ def knowledge():
 def guide(guide_id):
     try:
         row = db().execute(
-            'SELECT category, title, troubleshooting_steps FROM knowledge_guides WHERE guide_id = ?',
+            """SELECT category, title, troubleshooting_steps FROM knowledge_guides
+               WHERE guide_id = ? AND NOT EXISTS (
+                   SELECT 1 FROM desk_guide_state
+                   WHERE desk_guide_state.guide_id = knowledge_guides.guide_id AND state != 'PUBLISHED')""",
             (guide_id,),
         ).fetchone()
     except (sqlite3.Error, RuntimeError):

@@ -2,6 +2,7 @@
 {% block content %}
 <div class="staff-workspace">
 <h2>Manage Ticket #{{ ticket.ticket_id }}</h2>
+<p><a class="button" href="{{ url_for('desk.staff_conversation', ticket_id=ticket.ticket_id) }}">Replies, notes and assignment</a></p>
 
 
     <a class="button"

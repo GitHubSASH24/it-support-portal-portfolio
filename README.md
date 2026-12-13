@@ -57,6 +57,26 @@ For usability testing, ask participants to find an article, follow its guidance 
 
 Institutional sign-in, external notifications, hosting, backups and monitoring require deployment choices and service access. The included local tests do not establish production readiness.
 
+## Help desk workflow
+
+For an existing database, stop the server, back up `instance/support_portal.db`,
+then run `python -m flask --app app upgrade-desk` before restarting. Fresh
+installations use `python init_db.py`. The upgrade command can be run again and
+preserves existing tickets, guides and accounts.
+
+- Open a staff ticket, then select **Replies, notes and assignment**. Claim
+  it or choose an assignee, set its priority and review routing history. The
+  staff queue can show **My tickets** or **Unassigned**.
+- Post a public reply or a staff-only note. Students can reply from their
+  ticket conversation. **Updates** shows unread replies and student-visible
+  status changes. Student replies go to the assignee, or to IT support if
+  the ticket is unassigned.
+- Use **Manage Knowledge Base** to draft, publish or archive a guide. Attach
+  a published guide when replying to a ticket. Archived and draft guides are
+  removed from student browsing and automated suggestions.
+- **Reports** shows ticket count, ageing and mean time to first public staff
+  reply per category. The CSV contains aggregate counts and timings.
+
 ## Contributors
 
 - **Wei.S (asd16pode)** designed the portal wireframes and student workflow, developed the student-facing interfaces, and prepared labelled datasets and troubleshooting guides for the original project. Contributed to UI/UX improvements and system testing.
