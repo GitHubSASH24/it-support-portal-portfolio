@@ -1,0 +1,6 @@
+{% extends 'portal_base.html' %}
+{% block navigation %}<nav aria-label="Staff navigation">
+<a href="{{ url_for('staff.tickets') }}">Support Tickets</a>
+<form class="nav-logout" method="post" action="{{ url_for('staff.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>
+</nav>{% endblock %}
+{% block content %}{% endblock %}

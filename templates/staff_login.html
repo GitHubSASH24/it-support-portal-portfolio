@@ -1,0 +1,24 @@
+{% extends 'portal_base.html' %}
+{% block title %}IT Support Staff sign-in | IT Support Portal{% endblock %}
+{% block body_class %}auth-page login-page{% endblock %}
+{% block navigation %}<p class="auth-header-caption">Staff administration</p>{% endblock %}
+{% block content %}
+<section class="login-panel" aria-labelledby="login-heading">
+    <p class="auth-eyebrow">STAFF ACCOUNT</p>
+    <h2 id="login-heading">IT Support Staff sign-in</h2>
+    <p class="auth-description">Sign in using your authorised IT support account to manage support tickets.</p>
+    {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group"><label for="email">Email address</label>
+            <input id="email" type="email" name="email" placeholder="Enter staff email" autocomplete="username" required value="{{ request.form.get('email', '') }}"></div>
+        <div class="form-group"><label for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="Enter password" autocomplete="current-password" required></div>
+        <button type="submit" class="auth-submit">Sign in</button>
+    </form>
+    <div class="auth-secondary-actions">
+        <a class="button auth-back" href="{{ url_for('home') }}">Back to sign-in options</a>
+        <a href="{{ url_for('students.login') }}">Use student sign-in</a>
+    </div>
+</section>
+{% endblock %}

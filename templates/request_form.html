@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Submit a Support Request | Student Support Portal</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% include 'theme_assets.html' %}
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>Student Support Portal</h1>
+
+        {% include 'student_nav.html' %}
+    {% include 'theme_toggle.html' %}
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <h2>Submit a Support Request</h2>
+
+        <!-- SERVER VALIDATION ERROR -->
+        {% if error %}
+        <div class="error-message" role="alert">
+            <strong>Error:</strong>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- SUPPORT REQUEST FORM -->
+        <form id="request-form" action="{{ url_for('suggestions') }}" method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+
+                <label for="issue-description">
+                    Issue Description *
+                </label>
+
+                <textarea id="issue-description" name="description"
+                    placeholder="Example: I cannot connect to the campus Wi-Fi network." rows="8" minlength="5"
+                    maxlength="5000" required
+                    aria-describedby="description-help">{{ request.form.get('description', '') }}</textarea>
+
+                <small id="description-help">
+                    5–5,000 characters
+                </small>
+
+            </div>
+
+            <!-- SUBMIT BUTTON -->
+            <button type="submit" id="submit-request">
+                Get Troubleshooting Suggestions
+            </button>
+
+        </form>
+
+        <!-- INFORMATION -->
+        <section class="support-information">
+
+            <h3>What Happens Next?</h3>
+
+            <ol class="support-steps">
+                <li class="current-step">
+                    Describe your IT issue.
+                    <span class="step-indicator">Step 1 of 4 · Current step</span>
+                </li>
+
+                <li>
+                    Review the suggested category
+                    and troubleshooting steps.
+                </li>
+
+                <li>
+                    Confirm resolution or escalate
+                    to IT Support.
+                </li>
+
+                <li>
+                    Receive a ticket ID and confirmation
+                    if escalated.
+                </li>
+            </ol>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>
+            &copy; 2026 Student Support Portal.
+            AI-Assisted IT Support Request System.
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/request_form.js') }}"></script>
+
+</body>
+
+</html>

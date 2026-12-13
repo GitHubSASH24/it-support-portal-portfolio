@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Issue Resolved</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% include 'theme_assets.html' %}
+</head>
+
+<body>
+    <header>
+        <h1>Student Support Portal</h1>
+        {% include 'student_nav.html' %}
+    {% include 'theme_toggle.html' %}
+    </header>
+
+    <main id="issue-resolved">
+        <h2>Issue Resolved</h2>
+
+        <section>
+            <h3>Your issue has been resolved!</h3>
+            <p>We're glad the suggested guidance helped you resolve your issue.</p>
+            <p>No support ticket has been created.</p>
+        </section>
+
+        <a href="/">Submit Another Request</a>
+    </main>
+</body>
+
+</html>

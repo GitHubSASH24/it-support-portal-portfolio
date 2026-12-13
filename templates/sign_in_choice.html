@@ -1,0 +1,28 @@
+{% extends 'portal_base.html' %}
+{% block title %}Choose your account | IT Support Portal{% endblock %}
+{% block body_class %}auth-page account-choice-page{% endblock %}
+{% block navigation %}<p class="auth-header-caption">Student and staff services</p>{% endblock %}
+{% block content %}
+<section class="account-chooser" aria-labelledby="account-heading">
+    <div class="portal-brand-panel">
+        <span class="portal-monogram" aria-hidden="true">IT</span>
+        <p class="auth-eyebrow">IT SUPPORT SERVICES</p>
+        <h2 id="account-heading">Your IT support.<br>One place.</h2>
+        <p>Get help, follow your requests and keep things moving.</p>
+    </div>
+    <div class="account-choice-panel">
+        <h3>Welcome back</h3>
+        <p>Choose your account to continue.</p>
+        <form action="{{ url_for('choose_account') }}" method="get">
+            <label for="account">Sign in with your account</label>
+            <select id="account" name="account" required>
+                <option value="" selected disabled>Select student or staff</option>
+                <option value="{{ url_for('students.login') }}">STUDENT ACCOUNT</option>
+                <option value="{{ url_for('staff.login') }}">STAFF ACCOUNT</option>
+            </select>
+            <button type="submit" class="auth-submit">Continue to sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="account-help">Students can submit and track requests. Authorised IT support staff can manage tickets.</p>
+    </div>
+</section>
+{% endblock %}

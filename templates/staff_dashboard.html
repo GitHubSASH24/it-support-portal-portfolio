@@ -1,0 +1,131 @@
+{% extends 'staff_base.html' %}
+{% block content %}
+<div class="staff-workspace">
+
+
+    <h2>IT Support Staff Dashboard</h2>
+    <p>Signed in as {{ staff.full_name }}.</p>
+
+    <section class="summary">
+
+        <div class="summary-card">
+            <h2>{{ tickets|length }}</h2>
+            <p>Total Tickets</p>
+        </div>
+
+        {% for status, count in counts.items() %}
+
+            <div class="summary-card card-{{ status|lower }}">
+
+                <h2>{{ count }}</h2>
+
+                <p>
+                    {{ status|replace('_', ' ')|title }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+    <section class="ticket-section">
+
+        <h2>Support Tickets</h2>
+
+        <p>
+            Review support requests, correct suggested
+            categories and update ticket statuses.
+        </p>
+
+        {% if tickets %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Original Description</th>
+                            <th>Suggested Category</th>
+                            <th>Corrected Category</th>
+                            <th>Status</th>
+                            <th>Created (UTC)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for ticket in tickets %}
+
+                            <tr>
+
+                                <td>
+                                    #{{ ticket.ticket_id }}
+                                </td>
+
+                                <td class="description">{{ ticket.original_description }}</td>
+
+                                <td>
+                                    {{ ticket.suggested_category
+                                       or "Not classified" }}
+                                </td>
+
+                                <td>
+                                    {{ ticket.corrected_category
+                                       or "Not corrected" }}
+                                </td>
+
+                                <td>
+                                    <span class="status status-{{ ticket.status|lower }}">
+
+                                        {{ ticket.status|replace('_', ' ') }}
+
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {{ ticket.created_at }}
+                                </td>
+
+                                <td>
+
+                                    <a class="button"
+                                       href="{{ url_for(
+                                           'dashboard.ticket_detail',
+                                           ticket_id=ticket.ticket_id
+                                       ) }}">
+
+                                        Manage
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-message">
+                No support tickets are currently available.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+
+
+</div>
+{% endblock %}

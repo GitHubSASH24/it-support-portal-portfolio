@@ -1,0 +1,260 @@
+{% extends 'staff_base.html' %}
+{% block content %}
+<div class="staff-workspace">
+<h2>Manage Ticket #{{ ticket.ticket_id }}</h2>
+
+
+    <a class="button"
+       href="{{ url_for('dashboard.overview') }}">
+
+        &larr; Return to Staff Dashboard
+
+    </a>
+
+    <!-- Save confirmation messages -->
+
+
+
+    <!-- Original ticket information -->
+
+    <section class="panel">
+
+        <h2>Original Ticket Information</h2>
+
+        <p class="read-only">
+            Original ticket information is read-only
+            and cannot be modified by staff.
+        </p>
+
+        <strong>Original Description</strong>
+
+        <div class="description">{{ ticket.original_description }}</div>
+
+        <div class="ticket-information">
+
+            <div class="information-item">
+
+                <strong>Ticket ID</strong>
+
+                #{{ ticket.ticket_id }}
+
+            </div>
+
+            <div class="information-item">
+
+                <strong>Suggested Category</strong>
+
+                {{ ticket.suggested_category
+                   or "Not classified" }}
+
+            </div>
+
+            <div class="information-item">
+
+                <strong>Corrected Category</strong>
+
+                {{ ticket.corrected_category
+                   or "Not corrected" }}
+
+            </div>
+
+            <div class="information-item">
+
+                <strong>Current Status</strong>
+
+                {{ ticket.status|replace('_', ' ') }}
+
+            </div>
+
+            <div class="information-item">
+
+                <strong>Created (UTC)</strong>
+
+                {{ ticket.created_at }}
+
+            </div>
+
+            <div class="information-item">
+
+                <strong>Last Updated (UTC)</strong>
+
+                {{ ticket.updated_at }}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Ticket management form -->
+
+    <section class="panel">
+
+        <h2>Update Ticket</h2>
+
+        <form method="POST"
+              action="{{ url_for(
+                  'dashboard.update_ticket',
+                  ticket_id=ticket.ticket_id
+              ) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label for="corrected_category">
+                Corrected Category
+            </label>
+
+            <select id="corrected_category"
+                    name="corrected_category">
+
+                <option value=""
+                    {% if not ticket.corrected_category %}
+                        selected
+                    {% endif %}>
+
+                    Not corrected
+
+                </option>
+
+                {% for category in categories %}
+
+                    <option value="{{ category }}"
+                        {% if ticket.corrected_category == category %}
+                            selected
+                        {% endif %}>
+
+                        {{ category }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <p class="help-text">
+                The corrected category is stored separately.
+                The original suggested category will not change.
+            </p>
+
+            <label for="status">
+                Ticket Status
+            </label>
+
+            <select id="status"
+                    name="status"
+                    required>
+
+                {% for status in statuses %}
+
+                    <option value="{{ status }}"
+                        {% if ticket.status == status %}
+                            selected
+                        {% endif %}>
+
+                        {{ status|replace('_', ' ') }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <p class="help-text">
+                Select the current stage of the
+                support request.
+            </p>
+
+            <button type="submit"
+                    class="save-button">
+
+                Save Changes
+
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- Ticket audit history -->
+
+    <section class="panel">
+
+        <h2>Ticket Audit History</h2>
+
+        <p>
+            This history records who changed the ticket,
+            what was changed and when the change occurred.
+        </p>
+
+        {% if history %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Changed By</th>
+                            <th>Field Changed</th>
+                            <th>Previous Value</th>
+                            <th>New Value</th>
+                            <th>Changed At (UTC)</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in history %}
+
+                            <tr>
+
+                                <td>
+                                    {{ record.changed_by_name }}
+                                    (ID: {{ record.changed_by }})
+                                </td>
+
+                                <td>
+                                    {{ record.field_changed
+                                       |replace('_', ' ')
+                                       |title }}
+                                </td>
+
+                                <td>
+                                    {{ record.old_value or "None" }}
+                                </td>
+
+                                <td>
+                                    {{ record.new_value or "None" }}
+                                </td>
+
+                                <td>
+                                    {{ record.changed_at }}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <p class="help-text">
+                No ticket changes have been recorded.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+
+</div>
+{% endblock %}

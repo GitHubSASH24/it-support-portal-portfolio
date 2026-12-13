@@ -1,0 +1,27 @@
+{% extends 'student_base.html' %}
+{% block title %}Ticket {{ ticket['ticket_id'] }} Receipt | IT Support Portal{% endblock %}
+{% block content %}
+<div class="receipt-actions">
+  <a class="button" href="{{ url_for('students.ticket_detail', ticket_id=ticket['ticket_id']) }}">Back to ticket</a>
+  <button type="button" onclick="window.print()">Print / Save as PDF</button>
+</div>
+<article class="ticket-receipt" aria-labelledby="receipt-heading">
+  <p class="receipt-brand">STUDENT IT SUPPORT PORTAL</p>
+  <h2 id="receipt-heading">Support Ticket Receipt</h2>
+  <p class="receipt-number">Ticket #{{ ticket['ticket_id'] }}</p>
+  <p>This receipt confirms that your support request was recorded.</p>
+  <dl class="receipt-fields">
+    <div><dt>Submitted by</dt><dd>{{ g.student_user['full_name'] }}</dd></div>
+    <div><dt>Created (UTC)</dt><dd>{{ ticket['created_at'] }}</dd></div>
+    <div><dt>Current status</dt><dd>{{ ticket['status'] }}</dd></div>
+    <div><dt>Original suggested category</dt><dd>{{ ticket['suggested_category'] }}</dd></div>
+    {% if ticket['corrected_category'] %}<div><dt>Staff-corrected category</dt><dd>{{ ticket['corrected_category'] }}</dd></div>{% endif %}
+    <div><dt>Last updated (UTC)</dt><dd>{{ ticket['updated_at'] }}</dd></div>
+  </dl>
+  <h3>Original issue description</h3>
+  <p class="preserve-text receipt-description">{{ ticket['original_description'] }}</p>
+  <h3>What happens next?</h3>
+  <p>IT support will review your request. Track its status and updates through My Tickets. Keep this receipt and quote your ticket number when asking about your request.</p>
+  <p class="receipt-note">Status is current when this receipt is opened. A saved or printed copy will not update automatically. This is a support request receipt and does not confirm that the issue is resolved.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,8 @@
+<nav aria-label="Student navigation">
+    <a href="{{ url_for('request_form') }}">Submit Request</a>
+    <a href="{{ url_for('students.tickets') }}">My Tickets</a>
+    <form class="nav-logout" method="post" action="{{ url_for('students.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Sign out</button>
+    </form>
+</nav>

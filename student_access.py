@@ -1,0 +1,123 @@
+"""Student sign-in and ticket ownership, sharing the staff session configuration."""
+import functools
+import hmac
+import sqlite3
+from flask import Blueprint, abort, current_app, g, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash
+from portal_feedback import error_page
+from staff_access import csrf_token, db, validate_post
+
+students = Blueprint('students', __name__, url_prefix='/student')
+
+
+def configure_students(app):
+    app.register_blueprint(students)
+
+
+def student_required(view):
+    @functools.wraps(view)
+    def protected(*args, **kwargs):
+        identity = session.get('user_id')
+        if type(identity) is not int:
+            if request.method == 'GET':
+                return redirect(url_for('students.login'))
+            abort(401)
+        try:
+            user = db().execute(
+                'SELECT user_id, full_name, role FROM users WHERE user_id = ?',
+                (identity,),
+            ).fetchone()
+        except (sqlite3.Error, RuntimeError):
+            current_app.logger.exception('Unable to verify student access')
+            if request.endpoint == 'suggestions':
+                return error_page('Suggestions temporarily unavailable.', 503)
+            return error_page('Student portal is temporarily unavailable.', 503)
+        if user is None or user['role'] != 'STUDENT':
+            abort(403)
+        g.student_user = user
+        if request.method == 'POST':
+            validate_post()
+            allowed = {
+                'suggestions': {'description', 'csrf_token'},
+                'escalate': {'description', 'description_json', 'csrf_token'},
+            }.get(request.endpoint)
+            if allowed is not None and set(request.form) - allowed:
+                abort(400, 'Unexpected request fields.')
+        return view(*args, **kwargs)
+    return protected
+
+
+@students.route('/login', methods=['GET', 'POST'])
+def login():
+    error = None
+    if request.method == 'POST':
+        supplied = request.form.get('csrf_token', '')
+        expected = session.get('csrf_token', '')
+        if not expected or not hmac.compare_digest(supplied.encode(), expected.encode()):
+            abort(400, 'Invalid or missing form token. Reload the page and try again.')
+        if set(request.form) - {'email', 'password', 'csrf_token'}:
+            abort(400, 'Unexpected sign-in fields.')
+        try:
+            user = db().execute(
+                'SELECT user_id, password_hash, role FROM users WHERE email = ?',
+                (request.form.get('email', '').strip(),),
+            ).fetchone()
+            valid = user is not None and check_password_hash(
+                user['password_hash'], request.form.get('password', '')
+            )
+        except (sqlite3.Error, RuntimeError):
+            return render_template('student_login.html', error='Sign-in is temporarily unavailable.'), 503
+        if valid and user['role'] == 'STUDENT':
+            session.clear()
+            session['user_id'] = user['user_id']
+            csrf_token()
+            return redirect(url_for('request_form'))
+        error = 'Unable to sign in with those credentials.'
+    return render_template('student_login.html', error=error), 401 if error else 200
+
+
+@students.get('/tickets')
+@student_required
+def tickets():
+    rows = db().execute(
+        'SELECT * FROM tickets WHERE user_id = ? ORDER BY ticket_id DESC',
+        (g.student_user['user_id'],),
+    ).fetchall()
+    return render_template('student_tickets.html', tickets=rows)
+
+
+@students.get('/tickets/<int:ticket_id>')
+@student_required
+def ticket_detail(ticket_id):
+    ticket = db().execute(
+        'SELECT * FROM tickets WHERE ticket_id = ? AND user_id = ?',
+        (ticket_id, g.student_user['user_id']),
+    ).fetchone()
+    if ticket is None:
+        abort(404)
+    history = db().execute(
+        'SELECT field_changed, old_value, new_value, changed_at FROM ticket_history WHERE ticket_id = ? ORDER BY history_id',
+        (ticket_id,),
+    ).fetchall()
+    return render_template('student_ticket_detail.html', ticket=ticket, history=history)
+
+
+@students.get('/tickets/<int:ticket_id>/receipt')
+@student_required
+def ticket_receipt(ticket_id):
+    # The receipt uses the same server-side ownership boundary as ticket detail.
+    ticket = db().execute(
+        'SELECT * FROM tickets WHERE ticket_id = ? AND user_id = ?',
+        (ticket_id, g.student_user['user_id']),
+    ).fetchone()
+    if ticket is None:
+        abort(404)
+    return render_template('ticket_receipt.html', ticket=ticket)
+
+
+@students.post('/logout')
+def logout():
+    # Logout remains possible even if an account has been removed or its role changed.
+    validate_post()
+    session.clear()
+    return redirect(url_for('home'))

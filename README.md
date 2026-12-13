@@ -1,0 +1,46 @@
+# IT Support Portal
+
+A Flask and SQLite web app that guides users through common IT issues and lets support staff track escalated requests. This repository is a local portfolio demo.
+
+## What you can try
+
+- Sign in as a student, describe an issue and view suggested troubleshooting steps.
+- Escalate an unresolved issue into a ticket, then open **My Tickets** to track it or print a receipt.
+- Sign in as IT support to review tickets, correct categories and update statuses. The dashboard records changes in the ticket's audit history.
+
+## Run locally
+
+Use Python 3.12 or later. In Windows PowerShell, from the repository folder:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe init_db.py
+.\.venv\Scripts\python.exe -m flask --app app run
+```
+
+On macOS or Linux, use `python3 -m venv .venv` and replace each ` .\.venv\Scripts\python.exe` executable with `.venv/bin/python`.
+
+Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Both demo accounts use `DemoPass123!`.
+
+| Role | Email |
+| --- | --- |
+| Student | `student@example.com` |
+| IT support | `support@example.com` |
+
+Try submitting “My laptop connects to Wi-Fi but websites won't load.” Escalate the issue, update its status as IT support, then sign back in as the student to see the update. Use fictional ticket details. Keep the demo on localhost because the seeded credentials are public.
+
+## Implementation
+
+Flask handles requests and sessions, Jinja renders the views, and SQLite stores accounts, tickets, guidance and audit records. The default classifier routes issues by keywords in four categories: account, software, network and audio. For optional TF-IDF and logistic regression, install `requirements-ml.txt`, run `python train_classifier.py path/to/training.csv` with a CSV containing `description,category` rows for all four categories, then set `PORTAL_CLASSIFIER=ai` before starting Flask. Use the Python executable from your virtual environment. The app falls back to keywords if model loading or prediction fails. Use only model files you generated or trust.
+
+## Tests
+
+Install `requirements-ml.txt` into the virtual environment and run `python -m unittest discover -s tests -v` with the environment’s Python executable. The suite uses temporary databases and includes synthetic classifier fixtures.
+
+The local database and session key are generated in `instance/`, which Git ignores.
+
+## Contributors
+
+- **Wei.S (asd16pode)** designed the portal wireframes and student workflow, developed the student-facing interfaces, and prepared labelled datasets and troubleshooting guides for the original project. Contributed to UI/UX improvements and system testing.
+- **Abdul Subhaan Hashmi Syed (GitHubSASH24)** reviewed and integrated troubleshooting guides, refined the SQLite guide importer, and verified setup from a fresh clone on Windows. Tested the ticket workflow from student submission and escalation through staff updates appearing in the student's account.

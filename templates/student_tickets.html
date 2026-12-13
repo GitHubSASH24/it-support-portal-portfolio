@@ -1,0 +1,7 @@
+{% extends 'student_base.html' %}
+{% block title %}My Tickets | Student Support Portal{% endblock %}
+{% block content %}<h2>My Tickets</h2><p>Signed in as {{ g.student_user['full_name'] }}.</p>
+{% for ticket in tickets %}<section class="ticket-card"><h3><a href="{{ url_for('students.ticket_detail', ticket_id=ticket['ticket_id']) }}">Ticket {{ ticket['ticket_id'] }}</a></h3>
+<p><strong>Status:</strong> {{ ticket['status'] }} · <strong>Category:</strong> {{ ticket['corrected_category'] or ticket['suggested_category'] }}</p>
+<p class="preserve-text">{{ ticket['original_description'] }}</p><p>Created: {{ ticket['created_at'] }}</p></section>
+{% else %}<section><p>You have no support tickets yet.</p><a class="button" href="{{ url_for('request_form') }}">Submit a request</a></section>{% endfor %}{% endblock %}

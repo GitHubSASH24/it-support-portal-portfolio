@@ -1,0 +1,5 @@
+category,title,troubleshooting_steps,source_reference
+ACCOUNT,Account access,"Check your username and keyboard layout. If you still cannot sign in, use your organisation’s official account recovery process.",Demo knowledge base
+SOFTWARE,Application troubleshooting,"Save your work if possible and restart the application. Record the error message if the issue returns.",Demo knowledge base
+NETWORK,Connection troubleshooting,"Check that your device is connected to the intended network. Try opening another site to see whether the problem affects all traffic.",Demo knowledge base
+AUDIO,Audio troubleshooting,"Check the mute setting and select the intended input or output device. Test it in another application.",Demo knowledge base

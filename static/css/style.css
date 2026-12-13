@@ -1,0 +1,685 @@
+
+/* General layout */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #211936;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 48px;
+    border-bottom: 1px solid #514568;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+nav {
+    display: flex;
+    gap: 32px;
+}
+
+nav a {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+/* Main content */
+main {
+    max-width: 1100px;
+    margin: 60px auto;
+    padding: 0 32px;
+}
+
+main h2 {
+    font-size: 30px;
+    margin-bottom: 40px;
+}
+
+/* Request form */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+label {
+    font-size: 18px;
+}
+
+textarea {
+    width: 100%;
+    min-height: 260px;
+    padding: 20px;
+    background-color: #302a40;
+    border: 1px solid #675b7b;
+    border-radius: 8px;
+    color: #ffffff;
+    font: inherit;
+    resize: vertical;
+}
+
+textarea::placeholder {
+    color: #b5aec3;
+}
+
+textarea:focus {
+    outline: 2px solid #a58de0;
+}
+
+/* Shared styling for form buttons and navigation actions. */
+button,
+a.button {
+    align-self: flex-end;
+    padding: 14px 30px;
+    background-color: #7655b5;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    display: inline-block;
+    font-family: inherit;
+    line-height: normal;
+    text-align: center;
+    text-decoration: none;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+a.button:visited {
+    color: #ffffff;
+}
+
+button:hover,
+a.button:hover {
+    background-color: #8d6bc9;
+}
+
+/* Smaller screens */
+@media (max-width: 600px) {
+    header {
+        padding: 20px;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    main {
+        margin: 36px auto;
+        padding: 0 20px;
+    }
+
+    main h2 {
+        font-size: 24px;
+    }
+}
+
+
+/* AI Support Suggestions page */
+#support-suggestions section {
+    margin-bottom: 32px;
+}
+
+#support-suggestions section h3 {
+    margin-bottom: 12px;
+}
+
+#support-suggestions section p {
+    line-height: 1.6;
+}
+
+
+/* Ticket Confirmation page */
+#ticket-confirmation section {
+    margin-bottom: 32px;
+}
+
+#ticket-confirmation section h3 {
+    margin-bottom: 12px;
+}
+
+#ticket-confirmation section p {
+    line-height: 1.6;
+}
+
+#ticket-confirmation a {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 12px 24px;
+    background-color: #7952b3;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+#ticket-confirmation a:hover {
+    background-color: #6843a0;
+}
+
+
+/* Issue Resolved page */
+#issue-resolved section {
+    margin-bottom: 32px;
+}
+
+#issue-resolved section h3 {
+    margin-bottom: 16px;
+}
+
+#issue-resolved section p {
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+#issue-resolved a {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 12px 24px;
+    background-color: #7952b3;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+#issue-resolved a:hover {
+    background-color: #6843a0;
+}
+
+
+/* Page 2 action buttons */
+.suggestion-actions {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.suggestion-actions form {
+    display: block;
+    width: auto;
+    margin: 0;
+}
+
+.suggestion-actions button {
+    width: auto;
+    margin: 0;
+}
+
+
+/* Request Form page improvements */
+#request-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#request-form #description-help {
+    color: #b5aec3;
+    font-size: 13px;
+}
+
+/* Support process steps */
+.support-steps {
+    line-height: 1.8;
+    padding-left: 24px;
+}
+
+.support-steps li {
+    margin-bottom: 8px;
+}
+
+.support-steps .current-step {
+    font-weight: bold;
+    color: #ffffff;
+}
+
+.step-indicator {
+    display: inline-block;
+    margin-left: 10px;
+    padding: 3px 9px;
+    background-color: #7655b5;
+    border-radius: 5px;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: normal;
+}
+
+/* Footer */
+footer {
+    padding: 24px 48px;
+    text-align: center;
+    color: #a69bb8;
+    font-size: 12px;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+    footer {
+        padding: 20px;
+    }
+
+    .step-indicator {
+        margin-left: 6px;
+    }
+}
+
+
+/* Suggestions page improvements */
+
+/* Category label */
+#support-suggestions .category-label {
+    display: inline-block;
+    padding: 5px 12px;
+    margin-left: 6px;
+    background-color: #514568;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Highlight troubleshooting guidance */
+#support-suggestions .guidance-box {
+    background-color: #302a40;
+    border-left: 4px solid #a58de0;
+    border-radius: 8px;
+    padding: 20px 24px;
+}
+
+#support-suggestions .guidance-box p {
+    margin: 0;
+    line-height: 1.7;
+    font-size: 17px;
+    white-space: pre-line;
+}
+
+/* Action buttons */
+#support-suggestions .suggestion-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+#support-suggestions .suggestion-actions form {
+    display: block;
+    width: auto;
+    margin: 0;
+}
+
+#support-suggestions .suggestion-actions .button,
+#support-suggestions .suggestion-actions button {
+    display: inline-block;
+    padding: 14px 24px;
+    background-color: #7655b5;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: normal;
+    line-height: normal;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#support-suggestions .suggestion-actions .button:hover,
+#support-suggestions .suggestion-actions button:hover {
+    background-color: #8d6bc9;
+}
+
+#support-suggestions #escalate-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* Escalation information */
+#support-suggestions .ticket-information ol {
+    padding-left: 24px;
+    line-height: 1.8;
+}
+
+#support-suggestions .ticket-information li {
+    margin-bottom: 8px;
+}
+
+/* Secondary action */
+#support-suggestions .back-action {
+    margin-top: 24px;
+}
+
+#support-suggestions .secondary-button {
+    display: inline-block;
+    padding: 12px 20px;
+    background-color: transparent;
+    border: 1px solid #a58de0;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 15px;
+    text-decoration: none;
+}
+
+#support-suggestions .secondary-button:hover {
+    background-color: #302a40;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    #support-suggestions .suggestion-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #support-suggestions .suggestion-actions form,
+    #support-suggestions .suggestion-actions .button,
+    #support-suggestions .suggestion-actions button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+
+/* Ticket Confirmation page improvements */
+
+/* Success message */
+#ticket-confirmation .success-message {
+    color: #d1c8e0;
+    line-height: 1.7;
+}
+
+/* Ticket details container */
+#ticket-confirmation .ticket-details-box {
+    background-color: #302a40;
+    border: 1px solid #514568;
+    border-radius: 10px;
+    padding: 28px;
+}
+
+/* Ticket details grid */
+#ticket-confirmation .ticket-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+}
+
+#ticket-confirmation .ticket-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+#ticket-confirmation .ticket-field-label {
+    display: block;
+    color: #b5aec3;
+    font-size: 14px;
+}
+
+/* Highlight ticket number */
+#ticket-confirmation .ticket-id-value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+/* Highlight ticket status */
+#ticket-confirmation .ticket-status-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    background-color: #7655b5;
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Category */
+#ticket-confirmation .ticket-category-value {
+    display: inline-block;
+    padding: 5px 12px;
+    background-color: #514568;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Description */
+#ticket-confirmation .ticket-description-field {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #514568;
+}
+
+#ticket-confirmation #ticket-description {
+    margin: 12px 0 0;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* Next steps */
+#ticket-confirmation .next-steps h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#ticket-confirmation .next-steps .step-indicator {
+    margin-left: 0;
+}
+
+#ticket-confirmation .next-steps p {
+    color: #d1c8e0;
+    line-height: 1.7;
+}
+
+/* Action buttons */
+#ticket-confirmation .confirmation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+#ticket-confirmation .confirmation-secondary-button {
+    display: inline-block;
+    margin: 0;
+    padding: 14px 24px;
+    background-color: transparent;
+    border: 1px solid #a58de0;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+#ticket-confirmation .confirmation-secondary-button:hover {
+    background-color: #514568;
+}
+
+#ticket-confirmation .confirmation-print-button {
+    display: inline-block;
+    margin: 0;
+    padding: 14px 24px;
+    background-color: #7655b5;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#ticket-confirmation .confirmation-print-button:hover {
+    background-color: #8d6bc9;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    #ticket-confirmation .ticket-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #ticket-confirmation .ticket-details-box {
+        padding: 20px;
+    }
+}
+
+/* Suggestions page step indicators */
+#support-suggestions .troubleshooting-guidance h3,
+#support-suggestions .support-actions h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#support-suggestions .step-indicator {
+    margin-left: 0;
+}
+
+/* Step 3 spacing */
+#support-suggestions .support-actions h3 {
+    margin-bottom: 0;
+}
+
+#support-suggestions .support-actions .suggestion-actions {
+    margin-top: 28px;
+}
+
+/* Navigation placeholder */
+.nav-placeholder {
+    color: #a69bb8;
+    font-size: 16px;
+    cursor: default;
+}
+/* Account entry and personal ticket views */
+.sign-in-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.sign-in-card, .ticket-card { background: #302740; padding: 24px; border-radius: 12px; border: 1px solid #695080; }
+.sign-in-card p { margin: 16px 0 24px; }
+.portal-intro { margin-bottom: 32px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: #d2bced; }
+.login-panel { max-width: 520px; margin: 0 auto; }
+.login-panel input { display: block; width: 100%; padding: 12px; border: 1px solid #8b789e; border-radius: 6px; font: inherit; box-sizing: border-box; }
+.nav-logout { display: inline; margin: 0; padding: 0; }
+.nav-logout button { padding: 7px 14px; }
+header nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.preserve-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .sign-in-options { grid-template-columns: 1fr; } }
+
+.sign-in-card .button, .ticket-card a { color: #fff; }
+.sign-in-card .button { display: inline-block; padding: 12px 20px; background: #7655b5; border-radius: 6px; text-decoration: none; }
+.sign-in-card .button:hover { background: #8d6bc9; }
+.login-panel input { background: #fff; color: #211936; }
+.login-panel a, main > a { color: #e0caff; }
+.ticket-card { margin: 18px 0; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #e0caff; outline-offset: 3px; }
+@media (max-width: 640px) { header { padding: 20px; flex-wrap: wrap; gap: 18px; } main { padding: 0 20px; margin: 32px auto; } }
+
+
+/* Persistent action feedback and printable ticket receipts. */
+.notifications { margin-bottom: 1.5rem; }
+.notice { display: flex; gap: 1rem; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; margin-bottom: 1rem; border: 1px solid; border-radius: 10px; }
+.notice p { margin: 0; overflow-wrap: anywhere; }
+.notice-success { background: #153d32; border-color: #71d5ad; color: #f1fff8; }
+.notice-info { background: #233758; border-color: #a8c8ff; color: #f3f7ff; }
+.notice-error { background: #502331; border-color: #ffacba; color: #fff5f6; }
+.notice .notice-dismiss { margin: 0; padding: .5rem .75rem; flex-shrink: 0; }
+.notice-dismiss[hidden] { display: none; }
+.receipt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+.receipt-actions button { margin: 0; }
+.ticket-receipt { padding: clamp(1.25rem, 4vw, 3rem); border: 1px solid #75658a; border-radius: 12px; background: #fff; color: #202333; }
+.ticket-receipt h2, .ticket-receipt h3 { color: #302143; }
+.receipt-brand { letter-spacing: .1em; font-size: .85rem; }
+.receipt-number { font-size: 1.5rem; font-weight: bold; }
+.receipt-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; padding: 1.25rem 0; border-top: 1px solid #ccc; border-bottom: 1px solid #ccc; }
+.receipt-fields dt { font-weight: bold; }
+.receipt-fields dd { margin: .4rem 0 0; overflow-wrap: anywhere; }
+.receipt-description { padding: 1rem; background: #f2eff6; }
+.receipt-note { font-size: .9rem; border-top: 1px solid #ccc; padding-top: 1rem; }
+@media (max-width: 600px) { .receipt-fields { grid-template-columns: 1fr; } .notice { align-items: flex-start; flex-wrap: wrap; } }
+@media print {
+  @page { margin: 18mm; }
+  html, body {
+    background: white !important;
+    color: black !important;
+    font-size: 11pt;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  header, footer, nav, .receipt-actions, .notifications, .notice { display: none !important; }
+  main { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  .ticket-receipt { border: 0; border-radius: 0; padding: 0; background: white !important; color: black !important; }
+  .ticket-receipt h2, .ticket-receipt h3 { color: black !important; }
+  .receipt-fields > div { break-inside: avoid; }
+  .receipt-description { background: white; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+
+
+/* Task 4.2 staff dashboard, integrated into the shared portal theme. */
+.staff-workspace .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin: 1.5rem 0 2rem; }
+.staff-workspace .summary-card { background: #302a40; border: 1px solid #675b7b; border-left: 4px solid #a58de0; border-radius: 10px; padding: 1.25rem; }
+.staff-workspace .summary-card h2 { margin: 0 0 .5rem; }
+.staff-workspace .summary-card p { margin: 0; }
+.staff-workspace .card-open { border-left-color: #f4c772; }
+.staff-workspace .card-in_progress { border-left-color: #a8c8ff; }
+.staff-workspace .card-resolved { border-left-color: #71d5ad; }
+.staff-workspace .card-closed { border-left-color: #c8c2d4; }
+.staff-workspace .panel, .staff-workspace .ticket-section { background: #302a40; border: 1px solid #675b7b; padding: clamp(1rem, 3vw, 1.75rem); border-radius: 10px; margin: 1.5rem 0; }
+.staff-workspace .table-wrapper { overflow-x: auto; }
+.staff-workspace table { width: 100%; border-collapse: collapse; }
+.staff-workspace th, .staff-workspace td { padding: .85rem; border-bottom: 1px solid #675b7b; text-align: left; vertical-align: top; }
+.staff-workspace th { background: #211936; }
+.staff-workspace .description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.staff-workspace td.description { min-width: 200px; max-width: 340px; }
+.staff-workspace .ticket-information { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+.staff-workspace .information-item { overflow-wrap: anywhere; }
+.staff-workspace .information-item strong { display: block; margin-bottom: .5rem; }
+.staff-workspace select { width: 100%; max-width: 480px; padding: .75rem; color: #211936; background: white; border: 1px solid #a58de0; border-radius: 6px; font: inherit; }
+.staff-workspace .help-text, .staff-workspace .read-only { color: #d1c8e0; }
+.staff-workspace .status { display: inline-block; padding: .35rem .6rem; border-radius: 8px; white-space: nowrap; background: #514568; }
+.staff-workspace .status-open { color: #ffe2a7; }
+.staff-workspace .status-in_progress { color: #c8dcff; }
+.staff-workspace .status-resolved { color: #a2f1cf; }
+.staff-workspace .status-closed { color: #e4deed; }
+.staff-workspace td .button { padding: .6rem 1rem; }
+.staff-workspace .empty-message { padding: 1rem 0; }
+.staff-workspace form label { font-size: 1rem; font-weight: bold; }
+
+.staff-workspace td .button {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    min-width: 90px;
+}
+
+.staff-workspace th:last-child,
+.staff-workspace td:last-child {
+    min-width: 120px;
+}
+
+@media screen {
+    html .auth-page a.auth-back,
+    html .auth-page a.auth-back:visited {
+        color: var(--ink);
+    }
+}

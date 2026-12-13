@@ -1,0 +1,10 @@
+{% extends 'student_base.html' %}
+{% block content %}<h2>Ticket {{ ticket['ticket_id'] }}</h2><section class="ticket-card">
+<p><strong>Status:</strong> {{ ticket['status'] }}</p>
+<p><strong>Original suggested category:</strong> {{ ticket['suggested_category'] }}</p>
+{% if ticket['corrected_category'] %}<p><strong>Staff-corrected category:</strong> {{ ticket['corrected_category'] }}</p>{% endif %}
+<h3>Your original issue</h3><p class="preserve-text">{{ ticket['original_description'] }}</p>
+<p>Created: {{ ticket['created_at'] }}</p><p>Last updated: {{ ticket['updated_at'] }}</p></section>
+<p><a class="button" href="{{ url_for('students.ticket_receipt', ticket_id=ticket['ticket_id']) }}">View / Print Ticket Receipt</a></p>
+<h3>Ticket updates</h3>{% for entry in history %}<section><p>{{ entry['changed_at'] }} — {{ entry['field_changed']|replace('_', ' ') }}: {{ entry['old_value'] or 'Not set' }} → {{ entry['new_value'] }}</p></section>
+{% else %}<p>No staff updates yet.</p>{% endfor %}<a class="button" href="{{ url_for('students.tickets') }}">Back to My Tickets</a>{% endblock %}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Troubleshooting Suggestions | Student Support Portal
+    </title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% include 'theme_assets.html' %}
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <h1>Student Support Portal</h1>
+
+        {% include 'student_nav.html' %}
+    {% include 'theme_toggle.html' %}
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="support-suggestions">
+
+        <h2>Suggested Troubleshooting Solution</h2>
+
+        <!-- ISSUE DETAILS -->
+        <section class="issue-details">
+
+            <h3>Your IT Issue</h3>
+
+            <p>
+                <strong>Description:</strong>
+                {{ description }}
+            </p>
+
+            <p>
+                <strong>Suggested Category:</strong>
+                <span class="category-label">
+                    {{ category }}
+                </span>
+            </p>
+
+        </section>
+
+        <!-- TROUBLESHOOTING GUIDANCE -->
+        <section class="troubleshooting-guidance">
+
+
+            <h3>
+                {% if is_general_guidance %}
+                General Troubleshooting Advice
+                {% else %}
+                Recommended Troubleshooting Steps
+                {% endif %}
+
+                <span class="step-indicator">
+                    Step 2 of 4 · Current step
+                </span>
+            </h3>
+
+
+            <div class="guidance-box">
+
+                {% if guide_title and not is_general_guidance %}
+                <h4 id="guide-title">{{ guide_title }}</h4>
+                {% endif %}
+
+                <p id="guide-steps"
+                   style="white-space: pre-line;">{{ guidance }}</p>
+
+
+                {% if is_general_guidance %}
+                <p id="general-guidance-notice">
+                    No category-specific guide is currently available.
+                    This is general troubleshooting advice.
+                </p>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- ACTIONS -->
+        <section class="support-actions">
+
+            <h3>
+                Has Your Issue Been Resolved?
+                <span class="step-indicator">
+                    Step 3 of 4 · Current step
+                </span>
+            </h3>
+
+            <div class="suggestion-actions">
+
+                <!-- ISSUE RESOLVED -->
+                <a href="{{ url_for('resolved') }}" class="button resolved-button">
+                    Yes, My Issue Is Resolved
+                </a>
+
+                <!-- ESCALATION -->
+                <form action="{{ url_for('escalate') }}" method="POST" id="escalation-form">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <!-- Original description retained -->
+                    <input type="hidden" name="description_json" value='{{ description|tojson }}'>
+
+                    <button type="submit" id="escalate-button">
+                        No, Escalate to IT Support
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- TICKET INFORMATION -->
+        <section class="ticket-information">
+
+            <h3>What Happens When You Escalate?</h3>
+
+            <ol>
+                <li>
+                    Your request is sent to
+                    the IT Support team.
+                </li>
+
+                <li>
+                    You receive a ticket ID
+                    to track your request.
+                </li>
+
+                <li>
+                    The IT Support team reviews
+                    your issue.
+                </li>
+            </ol>
+
+        </section>
+
+        <!-- BACK LINK -->
+        <div class="back-action">
+            <a href="{{ url_for('request_form') }}" class="button secondary-button">
+                Submit a Different Request
+            </a>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>
+            &copy; 2026 Student Support Portal.
+            AI-Assisted IT Support Request System.
+        </p>
+    </footer>
+
+    <!-- Prevent accidental double submission -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.getElementById("escalation-form");
+            const button = document.getElementById("escalate-button");
+
+            if (form && button) {
+                form.addEventListener("submit", function () {
+
+                    button.disabled = true;
+                    button.textContent = "Creating Support Ticket...";
+
+                });
+            }
+
+        });
+    </script>
+
+</body>
+
+</html>

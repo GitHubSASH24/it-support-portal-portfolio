@@ -1,0 +1,8 @@
+{% extends 'portal_base.html' %}
+{% block title %}{{ status }} | IT Support Portal{% endblock %}
+{% block content %}
+<h2>{{ 'Not Found' if status == 404 else 'Action could not be completed' }}</h2>
+<div class="notice notice-error" role="alert"><p>{{ message }}</p></div>
+<p>Response code: {{ status }}</p>
+<a class="button" href="{{ url_for('home') }}">Return to portal</a>
+{% endblock %}
