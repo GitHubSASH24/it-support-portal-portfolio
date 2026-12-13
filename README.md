@@ -1,81 +1,63 @@
 # IT Support Portal
 
-A Flask and SQLite web app that guides users through common IT issues and lets support staff track escalated requests. This repository is a local portfolio demo.
+A local Flask and SQLite help desk for student IT support. Students can find troubleshooting guides, escalate unresolved issues and track their tickets. IT support staff can triage requests, collaborate on tickets and publish reusable guidance.
 
-## What you can try
+## Windows Quick Launch
 
-- Sign in as a student, describe an issue and view suggested troubleshooting steps.
-- Escalate an unresolved issue into a ticket, then open **My Tickets** to track it or print a receipt.
-- Sign in as IT support to review tickets, correct categories and update statuses. The dashboard records changes in the ticket's audit history.
+1. Install Python 3.12 or later on Windows.
+2. Clone this repository or download and extract its ZIP. Open the folder containing `app.py`.
+3. Double-click [Launch_IT_Support_Portal.bat](Launch_IT_Support_Portal.bat). The first run creates a local virtual environment and downloads the dependencies. The launcher creates a demo database if needed and checks the schema of an existing database.
+4. Sign in when your browser opens [http://127.0.0.1:5000/](http://127.0.0.1:5000/). If the browser does not open, paste that address into it.
 
-## Run locally
+Keep the launcher window open while using the portal. Press **Ctrl+C** to stop the server. If startup fails, the launcher leaves the error visible. If port 5000 is already in use, stop the other local server before trying again.
 
-Use Python 3.12 or later. In Windows PowerShell, from the repository folder:
+## Demo accounts
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe init_db.py
-.\.venv\Scripts\python.exe -m flask --app app run
-```
-
-On macOS or Linux, use `python3 -m venv .venv` and replace each ` .\.venv\Scripts\python.exe` executable with `.venv/bin/python`.
-
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000). Both demo accounts use `DemoPass123!`.
+Both accounts use the password `DemoPass123!`. Use fictional ticket details and keep this demo on localhost.
 
 | Role | Email |
 | --- | --- |
 | Student | `student@example.com` |
 | IT support | `support@example.com` |
 
-Try submitting “My laptop connects to Wi-Fi but websites won't load.” Escalate the issue, update its status as IT support, then sign back in as the student to see the update. Use fictional ticket details. Keep the demo on localhost because the seeded credentials are public.
+## Try a complete ticket workflow
 
-## Implementation
+1. **As a student**, open **Knowledge Base** and search for Wi-Fi guidance. Submit an issue such as “My laptop connects to Wi-Fi but websites won't load.” Review the suggested guide and escalate the issue if it remains unresolved.
+2. **As IT support**, find the ticket by ID or description. Filter the queue by status, corrected category or assignment. Open the ticket to claim it, set its priority and reply with a published guide. Add a staff-only note and update the ticket status.
+3. **As the student**, check **Updates**, open the conversation and confirm that the public reply and status change are visible. Use **My Tickets** to view or print the ticket receipt.
+4. **As IT support**, use **Manage Knowledge Base** to draft, publish or archive guides. Open **Reports** to see ticket counts, ageing and time to first public staff reply, or export the aggregate summary as CSV.
 
-Flask handles requests and sessions, Jinja renders the views, and SQLite stores accounts, tickets, guidance and audit records. The default classifier routes issues by keywords in four categories: account, software, network and audio. For optional TF-IDF and logistic regression, install `requirements-ml.txt`, run `python train_classifier.py path/to/training.csv` with a CSV containing `description,category` rows for all four categories, then set `PORTAL_CLASSIFIER=ai` before starting Flask. Use the Python executable from your virtual environment. The app falls back to keywords if model loading or prediction fails. Use only model files you generated or trust.
+## Manual setup
 
-## Tests
+Run these commands from the repository folder on Windows PowerShell:
 
-Install `requirements-ml.txt` into the virtual environment and run `python -m unittest discover -s tests -v` with the environment’s Python executable. The suite uses temporary databases and includes synthetic classifier fixtures.
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe init_db.py
+.\.venv\Scripts\python.exe -m flask --app app run --host 127.0.0.1 --port 5000
+```
 
-The local database and session key are generated in `instance/`, which Git ignores.
+On macOS or Linux, create the environment with `python3 -m venv .venv` and run the remaining commands with `.venv/bin/python`.
 
-## Portfolio walkthrough
+For an existing installation, stop Flask and back up `instance/support_portal.db` before upgrading. Run `python -m flask --app app upgrade-desk` with your virtual environment's Python in place of `init_db.py`. This adds the help desk schema while preserving existing tickets, accounts and guides. The database and session key are stored in the Git-ignored `instance/` folder.
 
-1. Sign in as a student and open **Knowledge Base**. Search within article titles and instructions or browse by category.
-2. Submit a request and follow the suggested guidance. The suggestions page also links to the related knowledge articles. Escalate the request if it remains unresolved.
-3. Sign in as IT support. Find the ticket by ID or description and combine status and category filters. The category filter uses the staff correction when one exists. Dashboard totals cover the entire queue.
-4. Update the ticket and sign back in as the student to verify the change in **My Tickets**.
+## How it works
 
-## Evaluation and deployment status
+Flask handles requests and sessions, Jinja renders the interface, and SQLite stores accounts, tickets, guides, conversations, notifications and audit history. The default keyword classifier routes requests into account, software, network or audio categories. Staff can correct a category while retaining the original suggestion.
 
-The portfolio demo uses fictional accounts and a small example knowledge base. The optional model requires separate training data. Its usefulness on real requests needs independent evaluation on authorised, de-identified examples. Keep training data separate from evaluation data and record results by category, especially for ambiguous requests.
+For optional TF-IDF and logistic regression, install `requirements-ml.txt` and run `python train_classifier.py path/to/training.csv` with a `description,category` CSV covering all four categories. Set `PORTAL_CLASSIFIER=ai` before starting Flask. The app falls back to keyword routing if model loading or prediction fails. Only load a model you generated or trust.
 
-After training, run `python evaluate_classifier.py training.csv held-out.csv instance/classifier.joblib` in the ML environment. The command rejects normalised description overlap and reports held-out accuracy for both routing modes, overall and by category. Use a trusted model you trained with the supplied training CSV.
+To compare the two routing modes, run `python evaluate_classifier.py training.csv held-out.csv instance/classifier.joblib`. The evaluator checks for normalised overlap and reports overall and per-category accuracy. Use independently labelled, authorised, de-identified data to evaluate performance on real requests.
 
-For usability testing, ask participants to find an article, follow its guidance and escalate an unresolved issue. Record task completion, time and points of confusion. Review guidance relevance separately from classifier accuracy.
+## Run the tests
 
-Institutional sign-in, external notifications, hosting, backups and monitoring require deployment choices and service access. The included local tests do not establish production readiness.
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-ml.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
-## Help desk workflow
-
-For an existing database, stop the server, back up `instance/support_portal.db`,
-then run `python -m flask --app app upgrade-desk` before restarting. Fresh
-installations use `python init_db.py`. The upgrade command can be run again and
-preserves existing tickets, guides and accounts.
-
-- Open a staff ticket, then select **Replies, notes and assignment**. Claim
-  it or choose an assignee, set its priority and review routing history. The
-  staff queue can show **My tickets** or **Unassigned**.
-- Post a public reply or a staff-only note. Students can reply from their
-  ticket conversation. **Updates** shows unread replies and student-visible
-  status changes. Student replies go to the assignee, or to IT support if
-  the ticket is unassigned.
-- Use **Manage Knowledge Base** to draft, publish or archive a guide. Attach
-  a published guide when replying to a ticket. Archived and draft guides are
-  removed from student browsing and automated suggestions.
-- **Reports** shows ticket count, ageing and mean time to first public staff
-  reply per category. The CSV contains aggregate counts and timings.
+The tests use temporary databases and synthetic classifier fixtures. This project is a local demo with seeded accounts and in-app updates. Production hosting, institutional sign-in, and external notifications require separate configuration and validation.
 
 ## Contributors
 
