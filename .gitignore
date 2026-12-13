@@ -232,3 +232,6 @@ backups/
 
 # Local session signing secret
 instance/session-secret.key
+
+# Local patch downloads
+/portal_patches/
