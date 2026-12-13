@@ -1,5 +1,6 @@
 {% extends 'staff_base.html' if is_staff else 'student_base.html' %}
 {% block content %}
+<section class="desk-section">
 <h2>Updates</h2>
 <p>{{ unread }} unread</p>
 {% if unread %}
@@ -9,15 +10,16 @@
     <button type="submit">Mark all as read</button>
 </form>
 {% endif %}
-<ul>
+<ul class="desk-items">
 {% for item in rows %}
-<li>
+<li class="desk-panel">
     {% if item.read_at is none %}<strong>New</strong> · {% endif %}
     <a href="{{ url_for('desk.staff_conversation' if is_staff else 'desk.student_conversation', ticket_id=item.ticket_id) }}">Ticket #{{ item.ticket_id }} — {{ item.message }}</a>
     <small>{{ item.created_at }} UTC</small>
 </li>
 {% else %}
-<li>No updates yet.</li>
+<li class="desk-panel">No updates yet.</li>
 {% endfor %}
 </ul>
+</section>
 {% endblock %}

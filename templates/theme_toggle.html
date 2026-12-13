@@ -1,1 +1,26 @@
-<button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch colour theme">Change theme</button>
+<div class="display-controls">
+    <details class="display-settings" data-display-settings hidden>
+        <summary>Settings</summary>
+        <div class="display-settings-panel">
+            <label for="portal-colour-theme">Colour theme</label>
+            <select id="portal-colour-theme" data-theme-select>
+                <option value="system">Use system setting</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
+            <label for="portal-scale">Text size</label>
+            <select id="portal-scale">
+                <option value="100">100%</option>
+                <option value="115">115%</option>
+                <option value="130">130%</option>
+                <option value="150">150%</option>
+            </select>
+            <label><input id="portal-contrast" type="checkbox"> High contrast</label>
+            <div class="speech-controls">
+                <button id="portal-read" type="button">Read page aloud</button>
+                <button id="portal-stop" type="button" disabled>Stop reading</button>
+            </div>
+            <p id="portal-speech-status" role="status"></p>
+        </div>
+    </details>
+</div>

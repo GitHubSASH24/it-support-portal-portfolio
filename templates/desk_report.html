@@ -1,5 +1,6 @@
 {% extends 'staff_base.html' %}
 {% block content %}
+<section class="desk-section desk-panel">
 <h2>Support reporting</h2>
 <p>Active tickets are open or in progress. First response measures time to the first public IT support reply.</p>
 <p><a class="button" href="{{ url_for('desk.report', format='csv') }}">Download summary CSV</a></p>
@@ -11,4 +12,5 @@
     {% else %}<tr><td colspan="6">No ticket data yet.</td></tr>{% endfor %}
     </tbody>
 </table></div>
+</section>
 {% endblock %}

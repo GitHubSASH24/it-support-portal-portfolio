@@ -11,22 +11,22 @@
     function apply(theme) {
         root.dataset.theme = theme;
         root.style.colorScheme = theme;
-        document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-            const next = theme === 'dark' ? 'light' : 'dark';
-            button.textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
-            button.setAttribute('aria-label', `Switch to ${next} mode`);
-            button.hidden = false;
+        document.querySelectorAll('[data-theme-select]').forEach((select) => {
+            select.value = chosen || 'system';
         });
     }
 
     apply(chosen || (system.matches ? 'dark' : 'light'));
     document.addEventListener('DOMContentLoaded', () => {
         apply(root.dataset.theme);
-        document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-            button.addEventListener('click', () => {
-                chosen = root.dataset.theme === 'dark' ? 'light' : 'dark';
-                try { localStorage.setItem(key, chosen); } catch (_) { /* Optional persistence. */ }
-                apply(chosen);
+        document.querySelectorAll('[data-theme-select]').forEach((select) => {
+            select.addEventListener('change', () => {
+                chosen = ['light', 'dark'].includes(select.value) ? select.value : null;
+                try {
+                    if (chosen) localStorage.setItem(key, chosen);
+                    else localStorage.removeItem(key);
+                } catch (_) { /* Optional persistence. */ }
+                apply(chosen || (system.matches ? 'dark' : 'light'));
             });
         });
     });

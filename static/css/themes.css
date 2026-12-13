@@ -117,18 +117,11 @@
     }
     html #ticket-confirmation .confirmation-secondary-button:hover,
     html #support-suggestions .secondary-button:hover { background: var(--surface-soft); }
-    html .theme-toggle {
-        padding: .6rem 1rem; border: 1px solid #ffffff80; color: #fff;
-        background: transparent; align-self: center; font-size: .9rem; white-space: nowrap;
-    }
-    html .theme-toggle:hover { background: #ffffff18; }
-    html .theme-toggle[hidden] { display: none; }
 
     /* University-portal-inspired account chooser, using the project's own identity. */
     .auth-page header { justify-content: center; position: relative; padding: 2.4rem 8rem; flex-direction: column; text-align: center; gap: .6rem; }
     .auth-page header h1 { font-size: clamp(1.4rem, 3vw, 2rem); }
     .auth-header-caption { margin: 0; font-size: .95rem; opacity: .9; }
-    .auth-page header .theme-toggle { position: absolute; right: 2rem; top: 1.25rem; }
     .auth-page main { margin: 3.5rem auto; max-width: 1100px; }
     .auth-page footer { text-align: center; padding: 1rem 1.5rem 2rem; font-size: .85rem; }
     .account-chooser { display: grid; grid-template-columns: 1.1fr 1fr; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
@@ -157,7 +150,6 @@
     html .auth-page .auth-back:hover { background: var(--surface-soft); }
     @media (max-width: 700px) {
         .auth-page header { padding: 4.5rem 1.25rem 1.75rem; }
-        .auth-page header .theme-toggle { right: 1.25rem; top: 1rem; }
         .auth-page main { margin: 1.5rem auto; }
         .account-chooser { grid-template-columns: 1fr; }
         .portal-brand-panel { padding: 1.75rem; }

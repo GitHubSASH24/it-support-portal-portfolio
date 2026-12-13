@@ -1,0 +1,23 @@
+{% extends 'portal_base.html' %}
+{% block title %}Create student account | IT Support Portal{% endblock %}
+{% block body_class %}auth-page login-page{% endblock %}
+{% block content %}
+<section class="login-panel" aria-labelledby="register-heading">
+    <h2 id="register-heading">Create a student account</h2>
+    <p>Use fictional details for this local demo.</p>
+    {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group"><label for="full-name">Name</label>
+            <input id="full-name" name="full_name" autocomplete="name" required maxlength="100" value="{{ request.form.get('full_name', '') }}"></div>
+        <div class="form-group"><label for="register-email">Email address</label>
+            <input id="register-email" name="registration_email" type="email" autocomplete="email" required maxlength="254" value="{{ request.form.get('registration_email', '') }}"></div>
+        <div class="form-group"><label for="new-password">Password (12–128 characters)</label>
+            <input id="new-password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div>
+        <div class="form-group"><label for="confirm-password">Confirm password</label>
+            <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></div>
+        <button type="submit" class="auth-submit">Create account</button>
+    </form>
+    <div class="auth-secondary-actions"><a href="{{ url_for('students.login') }}">Back to student sign-in</a></div>
+</section>
+{% endblock %}
