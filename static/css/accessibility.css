@@ -37,6 +37,8 @@ html[data-high-contrast="true"][data-theme="dark"] {
 }
 .skip-link:focus { transform: none; }
 .display-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.auth-page header .display-controls { position: absolute; inset: 1.25rem 2rem auto auto; }
+.auth-page .display-settings-panel { text-align: start; }
 .display-settings { position: relative; }
 .display-settings summary { cursor: pointer; padding: .6rem .8rem; border: 1px solid currentColor; border-radius: .5rem; }
 .display-settings summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
@@ -128,6 +130,8 @@ main label, header nav a { font-size: 1rem; }
 @media (max-width: 48rem) {
     .desk-columns { grid-template-columns: minmax(0, 1fr); }
     .display-settings-panel { inset-inline-start: 0; inset-inline-end: auto; }
+    .auth-page header .display-controls { inset: 1rem 1.25rem auto auto; }
+    .auth-page .display-settings-panel { inset-inline-start: auto; inset-inline-end: 0; }
 }
 @media (max-width: 30rem) {
     .display-settings { position: static; }

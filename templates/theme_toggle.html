@@ -1,8 +1,13 @@
 <div class="display-controls">
-    <button class="theme-toggle" type="button" data-theme-toggle hidden aria-label="Switch colour theme">Change theme</button>
     <details class="display-settings" data-display-settings hidden>
         <summary>Settings</summary>
         <div class="display-settings-panel">
+            <label for="portal-colour-theme">Colour theme</label>
+            <select id="portal-colour-theme" data-theme-select>
+                <option value="system">Use system setting</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+            </select>
             <label for="portal-scale">Text size</label>
             <select id="portal-scale">
                 <option value="100">100%</option>
