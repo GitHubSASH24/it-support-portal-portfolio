@@ -6,10 +6,10 @@ A local Flask and SQLite help desk for student IT support. Students can find tro
 
 1. Install Python 3.12 or later on Windows.
 2. Clone this repository or download and extract its ZIP. Open the folder containing `app.py`.
-3. Double-click [Launch_IT_Support_Portal.bat](Launch_IT_Support_Portal.bat). The first run creates a local virtual environment and downloads the dependencies. The launcher creates a demo database if needed and checks the schema of an existing database.
+3. Double-click [it_support_portal.bat](it_support_portal.bat). The first run creates a local virtual environment and downloads the dependencies. The launcher creates a demo database if needed and checks the schema of an existing database.
 4. Sign in when your browser opens [http://127.0.0.1:5000/](http://127.0.0.1:5000/). If the browser does not open, paste that address into it.
 
-Keep the launcher window open while using the portal. Press **Ctrl+C** to stop the server. If startup fails, the launcher leaves the error visible. If port 5000 is already in use, stop the other local server before trying again.
+Keep the launcher window open while using the portal. Press **Ctrl+C** to stop the server. If startup fails, the launcher leaves the error visible. If port 5000 is already in use, stop the other local server before trying again. Before launching a newer version against an existing database, stop Flask and back up `instance/support_portal.db`.
 
 ## Demo accounts
 
@@ -19,6 +19,23 @@ Both accounts use the password `DemoPass123!`. Use fictional ticket details and 
 | --- | --- |
 | Student | `student@example.com` |
 | IT support | `support@example.com` |
+
+## Create accounts
+
+- **Student:** Select **Create a student account** on the sign-in page. Enter an unused email address, a display name, and a password of 12–128 characters. Sign in through the student option.
+- **IT support:** From the machine hosting the portal, run the following in PowerShell after the database has been created. Enter the staff name, an unused email address, and a password when prompted. Then use the staff sign-in page.
+
+```powershell
+.\.venv\Scripts\python.exe -m flask --app app create-staff
+```
+
+Browser registration creates student accounts only. The local staff command grants access to the support queue and its private notes.
+
+## Accessibility settings
+
+Open **Settings** in the header to choose **Light**, **Dark**, or **Use system setting**. The same panel offers text sizes up to **150%**, high contrast, and **Read page aloud** with a stop button. Display preferences are saved in the current browser when local storage is available.
+
+Read-aloud requires a browser that supports speech synthesis and an installed local English voice. Keyboard users can use **Skip to main content** on portal pages and press **Esc** to close Settings. The Knowledge Base, staff queue and article editor reflow for narrower windows.
 
 ## Try a complete ticket workflow
 
@@ -57,7 +74,9 @@ To compare the two routing modes, run `python evaluate_classifier.py training.cs
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The tests use temporary databases and synthetic classifier fixtures. This project is a local demo with seeded accounts and in-app updates. Production hosting, institutional sign-in, and external notifications require separate configuration and validation.
+The tests use temporary databases and synthetic classifier fixtures. The Windows launcher installs the core dependencies. Install `requirements-ml.txt` before running the full suite, including the classifier tests.
+
+This project is a local demo with seeded accounts and in-app updates. Production hosting, institutional sign-in, email verification, and external notifications require separate implementation or configuration and validation.
 
 ## Contributors
 
