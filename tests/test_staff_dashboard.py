@@ -6,6 +6,7 @@ for corrections, original data, audit history and rollback are retained.
 """
 
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 
@@ -165,7 +166,7 @@ class StaffDashboardTests(unittest.TestCase):
             return session.get("csrf_token")
 
     def test_triage_filters_and_pagination(self):
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute("UPDATE tickets SET corrected_category = 'SOFTWARE' WHERE ticket_id = ?", (self.ticket_id,))
             conn.executemany(
                 "INSERT INTO tickets (user_id, original_description, suggested_category, status) VALUES (1, ?, 'NETWORK', 'OPEN')",
@@ -185,7 +186,7 @@ class StaffDashboardTests(unittest.TestCase):
         self.assertEqual(self.client.get("/staff/tickets?status=INVALID").status_code, 400)
 
     def test_knowledge_search_and_access(self):
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
             conn.execute(
                 """INSERT INTO knowledge_guides (category, title, troubleshooting_steps, source_reference)
                    VALUES ('NETWORK', 'Connectivity', 'Check Ethernet settings.', 'internal-fixture')"""
