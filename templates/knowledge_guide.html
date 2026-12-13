@@ -1,0 +1,10 @@
+{% extends 'student_base.html' %}
+{% block content %}
+<article>
+    <p><a href="{{ url_for('students.knowledge') }}">Back to Knowledge Base</a></p>
+    <h2>{{ guide.title }}</h2>
+    <p>{{ guide.category|title }}</p>
+    <p style="white-space: pre-line;">{{ guide.troubleshooting_steps }}</p>
+    <p><a href="{{ url_for('request_form') }}">Still need help? Submit a request</a></p>
+</article>
+{% endblock %}

@@ -19,9 +19,35 @@ def overview():
 
 
 def render_overview():
+    query = request.args.get("q", "").strip()[:200]
+    status = request.args.get("status", "")
+    category = request.args.get("category", "")
+    if status and status not in VALID_STATUSES or category and category not in VALID_CATEGORIES:
+        abort(400, "Invalid ticket filter.")
+    filters = []
+    values = []
+    if query:
+        filters.append("(CAST(ticket_id AS TEXT) = ? OR instr(lower(original_description), lower(?)) > 0)")
+        values.extend((query.removeprefix("#"), query))
+    if status:
+        filters.append("status = ?")
+        values.append(status)
+    if category:
+        filters.append("COALESCE(corrected_category, suggested_category) = ?")
+        values.append(category)
+    where = " WHERE " + " AND ".join(filters) if filters else ""
+    page_size = 20
+    requested_page = request.args.get("page", 1, type=int)
     try:
-
-        tickets = get_db().execute(
+        db = get_db()
+        counts = dict.fromkeys(VALID_STATUSES, 0)
+        for row in db.execute("SELECT status, COUNT(*) AS total FROM tickets GROUP BY status"):
+            counts[row["status"]] = row["total"]
+        total = sum(counts.values())
+        matched = db.execute("SELECT COUNT(*) FROM tickets" + where, values).fetchone()[0]
+        pages = max(1, (matched + page_size - 1) // page_size)
+        page = min(max(1, requested_page), pages)
+        tickets = db.execute(
             """
             SELECT
                 ticket_id,
@@ -32,10 +58,13 @@ def render_overview():
                 created_at,
                 updated_at
             FROM tickets
+            """ + where + """
             ORDER BY
                 created_at DESC,
                 ticket_id DESC
-            """
+            LIMIT ? OFFSET ?
+            """,
+            [*values, page_size, (page - 1) * page_size],
         ).fetchall()
 
     except (sqlite3.Error, RuntimeError):
@@ -46,20 +75,18 @@ def render_overview():
 
         return error_page("Unable to load tickets. Please try again later.", 503)
 
-    # Calculate ticket totals by status.
-
-    counts = {
-        status: sum(
-            ticket["status"] == status
-            for ticket in tickets
-        )
-        for status in VALID_STATUSES
-    }
-
     return render_template(
         "staff_dashboard.html",
         tickets=tickets,
         counts=counts,
+        total=total,
+        matched=matched,
+        query=query,
+        selected_status=status,
+        selected_category=category,
+        categories=VALID_CATEGORIES,
+        page=page,
+        pages=pages,
         staff=g.staff_user
     )
 

@@ -9,7 +9,7 @@
     <section class="summary">
 
         <div class="summary-card">
-            <h2>{{ tickets|length }}</h2>
+            <h2>{{ total }}</h2>
             <p>Total Tickets</p>
         </div>
 
@@ -37,6 +37,29 @@
             Review support requests, correct suggested
             categories and update ticket statuses.
         </p>
+
+        <form method="get" class="portal-filters">
+            <label>Ticket ID or description <input name="q" type="search" maxlength="200" value="{{ query }}"></label>
+            <label>Status
+                <select name="status">
+                    <option value="">All statuses</option>
+                    {% for status in counts %}
+                    <option value="{{ status }}" {% if status == selected_status %}selected{% endif %}>{{ status|replace('_', ' ')|title }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>Category
+                <select name="category">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {% if category == selected_category %}selected{% endif %}>{{ category|title }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit">Apply filters</button>
+            <a href="{{ url_for(request.endpoint) }}">Clear filters</a>
+        </form>
+        <p>{{ matched }} matching {{ 'ticket' if matched == 1 else 'tickets' }}</p>
 
         {% if tickets %}
 
@@ -114,10 +137,21 @@
 
             </div>
 
+            {% if pages > 1 %}
+            <nav aria-label="Ticket pages">
+                {% if page > 1 %}
+                <a href="{{ url_for(request.endpoint, q=query, status=selected_status, category=selected_category, page=page-1) }}">Previous</a>
+                {% endif %}
+                <span>Page {{ page }} of {{ pages }}</span>
+                {% if page < pages %}
+                <a href="{{ url_for(request.endpoint, q=query, status=selected_status, category=selected_category, page=page+1) }}">Next</a>
+                {% endif %}
+            </nav>
+            {% endif %}
         {% else %}
 
             <div class="empty-message">
-                No support tickets are currently available.
+                {% if total %}No tickets match these filters.{% else %}No support tickets are currently available.{% endif %}
             </div>
 
         {% endif %}
