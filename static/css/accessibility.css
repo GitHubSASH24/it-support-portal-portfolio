@@ -1,0 +1,138 @@
+html[data-text-size="115"] { font-size: 115%; }
+html[data-text-size="130"] { font-size: 130%; }
+html[data-text-size="150"] { font-size: 150%; }
+
+html[data-high-contrast="true"] {
+    --page: #fff;
+    --surface: #fff;
+    --surface-soft: #e9effa;
+    --ink: #000;
+    --muted: #202020;
+    --line: #333;
+    --brand: #003471;
+    --brand-hover: #15477e;
+    --focus: #003471;
+}
+
+html[data-high-contrast="true"][data-theme="dark"] {
+    --page: #08060d;
+    --surface: #14121b;
+    --surface-soft: #272334;
+    --ink: #fff;
+    --muted: #eee;
+    --line: #aaa;
+    --brand: #513091;
+    --brand-hover: #563699;
+    --focus: #ffe783;
+}
+
+.skip-link {
+    position: absolute;
+    inset: 0 auto auto 1rem;
+    transform: translateY(-200%);
+    z-index: 20;
+    background: var(--surface);
+    color: var(--ink);
+    padding: .7rem 1rem;
+}
+.skip-link:focus { transform: none; }
+.display-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.display-settings { position: relative; }
+.display-settings summary { cursor: pointer; padding: .6rem .8rem; border: 1px solid currentColor; border-radius: .5rem; }
+.display-settings summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.display-settings-panel {
+    position: absolute;
+    inset-inline-end: 0;
+    z-index: 10;
+    width: min(19rem, 75vw);
+    padding: 1rem;
+    margin-block-start: .5rem;
+    display: grid;
+    gap: .65rem;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    box-shadow: var(--shadow);
+}
+.speech-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+.speech-controls button { padding: .5rem; font-size: .875rem; }
+.speech-controls button:disabled { opacity: .65; cursor: default; }
+#portal-speech-status { margin: 0; font-size: .875rem; }
+
+/* Override the original request form's global width and alignment. */
+main form.portal-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    align-items: end;
+    gap: .75rem;
+    width: 100%;
+    max-width: none;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: .75rem;
+    box-sizing: border-box;
+}
+.portal-filters > * { min-width: 0; }
+.portal-filters > a { align-self: center; }
+main :is(.portal-filters, .desk-form, .login-panel) :is(input:not([type="checkbox"]):not([type="hidden"]), select, textarea),
+.display-settings-panel select {
+    width: 100%;
+    min-height: 2.5rem;
+    border: 1px solid var(--line);
+    border-radius: .45rem;
+    padding: .5rem .65rem;
+    box-sizing: border-box;
+    font: inherit;
+    background: var(--surface);
+    color: var(--ink);
+}
+main .desk-form {
+    display: grid;
+    gap: .8rem;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    align-items: start;
+}
+.desk-form label { display: grid; gap: .35rem; }
+.desk-form p { margin: 0; }
+.desk-section { margin-block: .75rem 2rem; }
+.desk-panel {
+    padding: clamp(.75rem, 2vw, 1.25rem);
+    border: 1px solid var(--line);
+    border-radius: .8rem;
+    background: var(--surface);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.desk-panel > :first-child { margin-top: 0; }
+main h2 { font-size: 1.875rem; }
+main :is(.desk-section, .staff-workspace) h2 { margin: 0 0 .75rem; }
+main label, header nav a { font-size: 1rem; }
+.desk-section form textarea { min-height: 8rem; }
+.desk-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 1rem;
+    align-items: start;
+}
+.desk-items { list-style: none; padding: 0; display: grid; gap: .65rem; }
+.desk-items li { margin: 0; }
+.desk-items small { display: block; margin-top: .35rem; color: var(--muted); }
+.desk-section .table-wrapper { overflow-x: auto; }
+.desk-section table { width: 100%; border-collapse: collapse; }
+.desk-section th, .desk-section td { padding: .65rem; text-align: start; border-bottom: 1px solid var(--line); }
+@media (max-width: 48rem) {
+    .desk-columns { grid-template-columns: minmax(0, 1fr); }
+    .display-settings-panel { inset-inline-start: 0; inset-inline-end: auto; }
+}
+@media (max-width: 30rem) {
+    .display-settings { position: static; }
+    .display-settings-panel { position: static; width: min(19rem, 65vw); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}

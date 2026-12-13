@@ -203,6 +203,28 @@ class StaffDashboardTests(unittest.TestCase):
         self.assertEqual(self.client.get("/student/knowledge/999").status_code, 404)
         self.assertEqual(self.client.get("/staff/dashboard?q=fixture").status_code, 403)
 
+    def test_self_registration_and_staff_provisioning(self):
+        self.assertEqual(self.client.get('/student/register').status_code, 200)
+        payload = dict(csrf_token=self.csrf(), full_name='New Student',
+                       registration_email='New.Student@example.test',
+                       password='demonstration-password', confirm_password='demonstration-password')
+        self.assertEqual(self.client.post('/student/register', data=dict(payload, role='IT_SUPPORT')).status_code, 400)
+        missing_token = dict(payload, csrf_token='')
+        self.assertEqual(self.client.post('/student/register', data=missing_token).status_code, 400)
+        self.assertEqual(self.client.post('/student/register', data=payload).status_code, 302)
+        self.assertEqual(self.client.post('/student/register', data=payload).status_code, 409)
+        account = self.query("SELECT role, password_hash FROM users WHERE email = 'new.student@example.test'")[0]
+        self.assertEqual(account['role'], 'STUDENT')
+        self.assertNotEqual(account['password_hash'], payload['password'])
+        self.assertEqual(self.client.post('/student/login', data=dict(
+            csrf_token=self.csrf(), email='new.student@example.test', password=payload['password']
+        )).status_code, 302)
+        self.assertEqual(self.client.get('/staff/dashboard').status_code, 403)
+        result = portal.app.test_cli_runner().invoke(args=['create-staff'],
+            input='Staff Fixture\nnew.staff@example.test\nlong-demo-password\nlong-demo-password\n')
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(self.query("SELECT role FROM users WHERE email = 'new.staff@example.test'")[0]['role'], 'IT_SUPPORT')
+
     def test_help_desk_workflow(self):
         staff_path = f"/staff/tickets/{self.ticket_id}/conversation"
         student_path = f"/student/tickets/{self.ticket_id}/conversation"

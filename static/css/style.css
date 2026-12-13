@@ -627,7 +627,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
     min-height: 0 !important;
     height: auto !important;
   }
-  header, footer, nav, .receipt-actions, .notifications, .notice { display: none !important; }
+  header, footer, nav, .skip-link, .receipt-actions, .notifications, .notice { display: none !important; }
   main { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
   .ticket-receipt { border: 0; border-radius: 0; padding: 0; background: white !important; color: black !important; }
   .ticket-receipt h2, .ticket-receipt h3 { color: black !important; }

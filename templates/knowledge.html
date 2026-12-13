@@ -1,6 +1,6 @@
 {% extends 'student_base.html' %}
 {% block content %}
-<section>
+<section class="desk-section">
     <h2>Knowledge Base</h2>
     <form method="get" class="portal-filters">
         <label>Search articles <input name="q" type="search" maxlength="200" value="{{ query }}"></label>
@@ -16,13 +16,13 @@
         <a href="{{ url_for('students.knowledge') }}">Clear search</a>
     </form>
     {% if guides %}
-    <ul>
+    <ul class="desk-items">
         {% for guide in guides %}
-        <li><a href="{{ url_for('students.guide', guide_id=guide.guide_id) }}">{{ guide.title }}</a> ({{ guide.category|title }})</li>
+        <li class="desk-panel"><a href="{{ url_for('students.guide', guide_id=guide.guide_id) }}">{{ guide.title }}</a><small>{{ guide.category|title }}</small></li>
         {% endfor %}
     </ul>
     {% else %}
-    <p>No guides match your search.</p>
+    <p class="desk-panel">No guides match your search.</p>
     {% endif %}
     <p><a href="{{ url_for('request_form') }}">Still need help? Submit a request</a></p>
 </section>

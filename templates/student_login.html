@@ -8,6 +8,7 @@
     <h2 id="login-heading">Student sign-in</h2>
     <p class="auth-description">Sign in to submit a request, read troubleshooting guides and track your tickets.</p>
     {% if error %}<p class="error-message" role="alert">{{ error }}</p>{% endif %}
+    {% if request.args.get('registered') == '1' %}<p role="status">Account created. You can sign in now.</p>{% endif %}
     <form method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-group"><label for="email">Email address</label>
@@ -17,6 +18,7 @@
         <button type="submit" class="auth-submit">Sign in</button>
     </form>
     <div class="auth-secondary-actions">
+        <a href="{{ url_for('students.register') }}">Create a student account</a>
         <a class="button auth-back" href="{{ url_for('home') }}">Back to sign-in options</a>
         <a href="{{ url_for('staff.login') }}">Use staff sign-in</a>
     </div>

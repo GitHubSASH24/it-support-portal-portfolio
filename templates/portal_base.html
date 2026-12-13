@@ -2,5 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}IT Support Portal{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">{% include 'theme_assets.html' %}</head>
-<body class="{% block body_class %}{% endblock %}"><header><h1>IT Support Portal</h1>{% block navigation %}<nav><a href="{{ url_for('home') }}">Sign-in options</a></nav>{% endblock %}{% include 'theme_toggle.html' %}</header>
-<main>{% include 'notifications.html' %}{% block content %}{% endblock %}</main><footer>Student and IT support services</footer><script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script></body></html>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#portal-content">Skip to main content</a>
+<header><h1>IT Support Portal</h1>{% block navigation %}<nav><a href="{{ url_for('home') }}">Sign-in options</a></nav>{% endblock %}{% include 'theme_toggle.html' %}</header>
+<main id="portal-content" tabindex="-1">{% include 'notifications.html' %}{% block content %}{% endblock %}</main><footer>Student and IT support services</footer><script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script></body></html>

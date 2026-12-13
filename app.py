@@ -120,6 +120,38 @@ def upgrade_desk():
     click.echo("Help desk schema is ready.")
 
 
+@app.cli.command("create-staff")
+def create_staff():
+    """Create an IT support user from the machine hosting the portal."""
+    import re
+    import click
+    from werkzeug.security import generate_password_hash
+
+    name = click.prompt("Staff name").strip()
+    email = click.prompt("Staff email").strip().lower()
+    password = click.prompt("Password", hide_input=True, confirmation_prompt=True)
+    if not 1 <= len(name) <= 100:
+        raise click.ClickException("Enter a name of up to 100 characters.")
+    if len(email) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        raise click.ClickException("Enter a valid email address.")
+    if not 12 <= len(password) <= 128 or not password.strip():
+        raise click.ClickException("Use a password of 12 to 128 characters.")
+    password_hash = generate_password_hash(password)
+    try:
+        connection = get_db()
+        with connection:
+            connection.execute("BEGIN IMMEDIATE")
+            if connection.execute("SELECT 1 FROM users WHERE lower(email) = ?", (email,)).fetchone():
+                raise click.ClickException("This email is already registered.")
+            connection.execute(
+                "INSERT INTO users(full_name, email, password_hash, role) VALUES (?, ?, ?, 'IT_SUPPORT')",
+                (name, email, password_hash),
+            )
+    except (sqlite3.Error, RuntimeError) as error:
+        raise click.ClickException("Could not open or write the local portal database.") from error
+    click.echo("IT support account created.")
+
+
 @app.get("/")
 def home():
     identity = session.get('user_id')

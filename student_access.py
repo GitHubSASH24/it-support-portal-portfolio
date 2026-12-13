@@ -1,9 +1,10 @@
 """Student sign-in and ticket ownership, sharing the staff session configuration."""
 import functools
 import hmac
+import re
 import sqlite3
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from portal_feedback import error_page
 from staff_access import csrf_token, db, validate_post
 from classifier import CATEGORIES
@@ -75,6 +76,46 @@ def login():
             return redirect(url_for('request_form'))
         error = 'Unable to sign in with those credentials.'
     return render_template('student_login.html', error=error), 401 if error else 200
+
+
+@students.route('/register', methods=['GET', 'POST'])
+def register():
+    if session.get('user_id') is not None:
+        return redirect(url_for('home'))
+    if request.method == 'GET':
+        return render_template('student_register.html')
+    validate_post()
+    if set(request.form) - {'csrf_token', 'full_name', 'registration_email', 'password', 'confirm_password'}:
+        abort(400, 'Unexpected registration fields.')
+    name = request.form.get('full_name', '').strip()
+    email = request.form.get('registration_email', '').strip().lower()
+    password = request.form.get('password', '')
+    error = None
+    if not 1 <= len(name) <= 100:
+        error = 'Enter a name of up to 100 characters.'
+    elif len(email) > 254 or not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email):
+        error = 'Enter a valid email address.'
+    elif not 12 <= len(password) <= 128 or not password.strip():
+        error = 'Choose a password of 12 to 128 characters.'
+    elif password != request.form.get('confirm_password'):
+        error = 'The passwords do not match.'
+    if error:
+        return render_template('student_register.html', error=error), 400
+    try:
+        password_hash = generate_password_hash(password)
+        connection = db()
+        with connection:
+            connection.execute('BEGIN IMMEDIATE')
+            if connection.execute('SELECT 1 FROM users WHERE lower(email) = ?', (email,)).fetchone():
+                return render_template('student_register.html', error='An account could not be created with this email.'), 409
+            connection.execute("""
+                INSERT INTO users(full_name, email, password_hash, role)
+                VALUES (?, ?, ?, 'STUDENT')
+            """, (name, email, password_hash))
+    except (sqlite3.Error, RuntimeError):
+        current_app.logger.exception('Student account creation failed')
+        return error_page('Account creation is temporarily unavailable.', 503)
+    return redirect(url_for('students.login', registered=1))
 
 
 @students.get('/knowledge')
