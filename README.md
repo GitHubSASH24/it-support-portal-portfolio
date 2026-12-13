@@ -81,3 +81,4 @@ preserves existing tickets, guides and accounts.
 
 - **Wei.S (asd16pode)** designed the portal wireframes and student workflow, developed the student-facing interfaces, and prepared labelled datasets and troubleshooting guides for the original project. Contributed to UI/UX improvements and system testing.
 - **Abdul Subhaan Hashmi Syed (GitHubSASH24)** reviewed and integrated troubleshooting guides, refined the SQLite guide importer, and verified setup from a fresh clone on Windows. Tested the ticket workflow from student submission and escalation through staff updates appearing in the student's account.
+- **NORMAN-KE** designed the database and developed, integrated and tested the ticket management system. They also resolved technical issues and documented test results.
