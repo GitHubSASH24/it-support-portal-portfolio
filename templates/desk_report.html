@@ -1,0 +1,14 @@
+{% extends 'staff_base.html' %}
+{% block content %}
+<h2>Support reporting</h2>
+<p>Active tickets are open or in progress. First response measures time to the first public IT support reply.</p>
+<p><a class="button" href="{{ url_for('desk.report', format='csv') }}">Download summary CSV</a></p>
+<div class="table-wrapper"><table>
+    <thead><tr><th>Category</th><th>Total</th><th>Active</th><th>Active aged 7+ days</th><th>Tickets with replies</th><th>Mean first reply (min)</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+    <tr><td>{{ row.category|title }}</td><td>{{ row.total }}</td><td>{{ row.active }}</td><td>{{ row.aged }}</td><td>{{ row.answered }}</td><td>{{ row.first_reply_minutes if row.first_reply_minutes is not none else '—' }}</td></tr>
+    {% else %}<tr><td colspan="6">No ticket data yet.</td></tr>{% endfor %}
+    </tbody>
+</table></div>
+{% endblock %}

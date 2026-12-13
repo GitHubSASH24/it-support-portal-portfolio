@@ -125,6 +125,59 @@ END;
 
 -- 7. AUTOMATIC KNOWLEDGE GUIDE TIMESTAMP UPDATE
 
+CREATE TABLE IF NOT EXISTS desk_routing (
+    ticket_id INTEGER PRIMARY KEY REFERENCES tickets(ticket_id),
+    assignee INTEGER REFERENCES users(user_id),
+    priority TEXT NOT NULL CHECK(priority IN ('LOW', 'NORMAL', 'HIGH', 'URGENT'))
+);
+
+CREATE TABLE IF NOT EXISTS desk_routing_history (
+    event_id INTEGER PRIMARY KEY,
+    ticket_id INTEGER NOT NULL REFERENCES tickets(ticket_id),
+    actor INTEGER NOT NULL REFERENCES users(user_id),
+    old_assignee INTEGER REFERENCES users(user_id),
+    new_assignee INTEGER REFERENCES users(user_id),
+    old_priority TEXT NOT NULL,
+    new_priority TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS desk_replies (
+    reply_id INTEGER PRIMARY KEY,
+    ticket_id INTEGER NOT NULL REFERENCES tickets(ticket_id),
+    author INTEGER NOT NULL REFERENCES users(user_id),
+    body TEXT NOT NULL,
+    internal INTEGER NOT NULL CHECK(internal IN (0, 1)),
+    guide_id INTEGER REFERENCES knowledge_guides(guide_id),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_desk_replies_ticket ON desk_replies(ticket_id, reply_id);
+
+CREATE TABLE IF NOT EXISTS desk_guide_state (
+    guide_id INTEGER PRIMARY KEY REFERENCES knowledge_guides(guide_id),
+    state TEXT NOT NULL CHECK(state IN ('DRAFT', 'PUBLISHED', 'ARCHIVED'))
+);
+
+CREATE TABLE IF NOT EXISTS desk_notifications (
+    notification_id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(user_id),
+    ticket_id INTEGER NOT NULL REFERENCES tickets(ticket_id),
+    message TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_desk_notifications_user
+    ON desk_notifications(user_id, read_at, notification_id);
+
+CREATE TRIGGER IF NOT EXISTS desk_notify_status
+AFTER INSERT ON ticket_history
+WHEN NEW.field_changed = 'status' AND NEW.new_value IS NOT NULL AND NEW.old_value IS NOT NEW.new_value
+BEGIN
+    INSERT INTO desk_notifications(user_id, ticket_id, message)
+    SELECT user_id, ticket_id, 'Ticket status changed to ' || replace(NEW.new_value, '_', ' ')
+    FROM tickets WHERE ticket_id = NEW.ticket_id;
+END;
+
 DROP TRIGGER IF EXISTS guides_updated_at;
 
 CREATE TRIGGER guides_updated_at

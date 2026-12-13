@@ -22,6 +22,9 @@ def render_overview():
     query = request.args.get("q", "").strip()[:200]
     status = request.args.get("status", "")
     category = request.args.get("category", "")
+    queue = request.args.get("queue", "")
+    if queue not in ("", "mine", "unassigned"):
+        abort(400, "Invalid assignment filter.")
     if status and status not in VALID_STATUSES or category and category not in VALID_CATEGORIES:
         abort(400, "Invalid ticket filter.")
     filters = []
@@ -35,6 +38,11 @@ def render_overview():
     if category:
         filters.append("COALESCE(corrected_category, suggested_category) = ?")
         values.append(category)
+    if queue == "mine":
+        filters.append("r.assignee = ?")
+        values.append(g.staff_user["user_id"])
+    elif queue == "unassigned":
+        filters.append("r.assignee IS NULL")
     where = " WHERE " + " AND ".join(filters) if filters else ""
     page_size = 20
     requested_page = request.args.get("page", 1, type=int)
@@ -44,7 +52,9 @@ def render_overview():
         for row in db.execute("SELECT status, COUNT(*) AS total FROM tickets GROUP BY status"):
             counts[row["status"]] = row["total"]
         total = sum(counts.values())
-        matched = db.execute("SELECT COUNT(*) FROM tickets" + where, values).fetchone()[0]
+        matched = db.execute(
+            "SELECT COUNT(*) FROM tickets LEFT JOIN desk_routing r USING (ticket_id)" + where, values
+        ).fetchone()[0]
         pages = max(1, (matched + page_size - 1) // page_size)
         page = min(max(1, requested_page), pages)
         tickets = db.execute(
@@ -55,12 +65,15 @@ def render_overview():
                 suggested_category,
                 corrected_category,
                 status,
-                created_at,
-                updated_at
-            FROM tickets
+                tickets.created_at,
+                tickets.updated_at,
+                COALESCE(r.priority, 'NORMAL') AS priority,
+                u.full_name AS assignee_name
+            FROM tickets LEFT JOIN desk_routing r USING (ticket_id)
+            LEFT JOIN users u ON u.user_id = r.assignee
             """ + where + """
             ORDER BY
-                created_at DESC,
+                tickets.created_at DESC,
                 ticket_id DESC
             LIMIT ? OFFSET ?
             """,
@@ -84,6 +97,7 @@ def render_overview():
         query=query,
         selected_status=status,
         selected_category=category,
+        queue=queue,
         categories=VALID_CATEGORIES,
         page=page,
         pages=pages,

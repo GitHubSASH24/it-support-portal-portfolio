@@ -47,11 +47,19 @@ with sqlite3.connect(DB_PATH) as conn:
         reader = csv.DictReader(csv_file)
 
         for guide in reader:
+            managed_guide = conn.execute(
+                """SELECT 1 FROM knowledge_guides k JOIN desk_guide_state s USING (guide_id)
+                   WHERE k.category = ? AND k.source_reference = ? LIMIT 1""",
+                (guide["category"], guide["source_reference"]),
+            ).fetchone()
+            if managed_guide:
+                continue
             existing_guide = conn.execute(
                 """
                 SELECT guide_id
                 FROM knowledge_guides
                 WHERE category = ?
+                  AND guide_id NOT IN (SELECT guide_id FROM desk_guide_state)
                 ORDER BY guide_id
                 LIMIT 1
                 """,

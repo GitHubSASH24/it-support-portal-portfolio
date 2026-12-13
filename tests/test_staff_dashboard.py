@@ -203,6 +203,59 @@ class StaffDashboardTests(unittest.TestCase):
         self.assertEqual(self.client.get("/student/knowledge/999").status_code, 404)
         self.assertEqual(self.client.get("/staff/dashboard?q=fixture").status_code, 403)
 
+    def test_help_desk_workflow(self):
+        staff_path = f"/staff/tickets/{self.ticket_id}/conversation"
+        student_path = f"/student/tickets/{self.ticket_id}/conversation"
+        self.login()
+        token = self.csrf()
+
+        def post(client, path, **fields):
+            return client.post(path, data=dict(csrf_token=token, **fields))
+
+        self.assertEqual(post(self.client, staff_path, action="route", assignee="me", priority="HIGH").status_code, 302)
+        self.assertIn(b"High / Demo IT Support", self.client.get("/staff/tickets?queue=mine").data)
+        self.assertIn(b"No tickets match", self.client.get("/staff/tickets?queue=unassigned").data)
+        self.assertIn(b"Routing history", self.client.get(staff_path).data)
+        article = dict(title="Wi-Fi recovery", steps="Reconnect to Wi-Fi.", category="NETWORK")
+        self.assertEqual(post(self.client, "/staff/knowledge", state="DRAFT", **article).status_code, 302)
+        guide_id = self.query("SELECT guide_id FROM knowledge_guides")[0]["guide_id"]
+
+        student = portal.app.test_client()
+        with student.session_transaction() as state:
+            state.update(user_id=1, csrf_token=token)
+        self.assertEqual(student.get(f"/student/knowledge/{guide_id}").status_code, 404)
+        self.assertEqual(post(self.client, "/staff/knowledge", guide_id=guide_id, state="PUBLISHED", **article).status_code, 302)
+        self.assertIn(b"Reconnect to Wi-Fi", student.get(f"/student/knowledge/{guide_id}").data)
+        self.assertEqual(post(self.client, staff_path, action="reply", body="Internal record", internal="1").status_code, 302)
+        self.assertIn(b"0 unread", student.get("/student/updates").data)
+        self.assertEqual(post(self.client, staff_path, action="reply", body="Try this guide", guide_id=guide_id).status_code, 302)
+        conversation = student.get(student_path)
+        self.assertIn(b"Open linked guide", conversation.data)
+        self.assertNotIn(b"Internal record", conversation.data)
+        self.assertIn(b"1 unread", student.get("/student/updates").data)
+        update_id = self.query("SELECT notification_id FROM desk_notifications")[0]["notification_id"]
+        self.assertEqual(post(student, "/student/updates", through=update_id).status_code, 302)
+        self.assertIn(b"0 unread", student.get("/student/updates").data)
+        self.assertEqual(post(student, student_path, action="reply", body="Done.").status_code, 302)
+        self.assertIn(b"Student replied", self.client.get("/staff/updates").data)
+        self.assertEqual(post(student, student_path, action="reply", internal="1", body="Forged").status_code, 400)
+        self.assertEqual(student.get("/staff/reports").status_code, 403)
+        self.assertIn(b"NETWORK,1,1,0,1,", self.client.get("/staff/reports?format=csv").data)
+        self.assertEqual(post(self.client, f"/staff/tickets/{self.ticket_id}/status",
+                              status="IN_PROGRESS").status_code, 302)
+        self.assertIn(b"Ticket status changed to IN PROGRESS", student.get("/student/updates").data)
+        self.assertEqual(post(self.client, "/staff/knowledge", guide_id=guide_id, state="ARCHIVED", **article).status_code, 302)
+        self.assertEqual(student.get(f"/student/knowledge/{guide_id}").status_code, 404)
+        self.assertNotIn(b"Open linked guide", student.get(student_path).data)
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            other_id = conn.execute(
+                "INSERT INTO users(full_name, email, password_hash, role) VALUES ('Other', 'other@example.test', 'unused', 'STUDENT')"
+            ).lastrowid
+        with student.session_transaction() as state:
+            state["user_id"] = other_id
+        self.assertEqual(student.get(student_path).status_code, 404)
+        self.assertIn(b"0 unread", student.get("/student/updates").data)
+
 
     def login(
         self,
