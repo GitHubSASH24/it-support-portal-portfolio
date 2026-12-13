@@ -164,6 +164,44 @@ class StaffDashboardTests(unittest.TestCase):
 
             return session.get("csrf_token")
 
+    def test_triage_filters_and_pagination(self):
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute("UPDATE tickets SET corrected_category = 'SOFTWARE' WHERE ticket_id = ?", (self.ticket_id,))
+            conn.executemany(
+                "INSERT INTO tickets (user_id, original_description, suggested_category, status) VALUES (1, ?, 'NETWORK', 'OPEN')",
+                [(f"Queue fixture {index:02}",) for index in range(21)],
+            )
+        self.login()
+        result = self.client.get("/staff/dashboard?q=Wi-Fi&status=OPEN&category=SOFTWARE")
+        self.assertIn(b"1 matching ticket", result.data)
+        self.assertIn(b"university Wi-Fi network", result.data)
+        self.assertNotIn(b"Queue fixture", result.data)
+        empty = self.client.get("/staff/tickets?q=Wi-Fi&category=NETWORK")
+        self.assertIn(b"No tickets match these filters.", empty.data)
+        page = self.client.get("/staff/tickets?q=Queue&page=99")
+        self.assertIn(b"Page 2 of 2", page.data)
+        self.assertIn(b"Queue fixture 00", page.data)
+        self.assertNotIn(b"Queue fixture 20", page.data)
+        self.assertEqual(self.client.get("/staff/tickets?status=INVALID").status_code, 400)
+
+    def test_knowledge_search_and_access(self):
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """INSERT INTO knowledge_guides (category, title, troubleshooting_steps, source_reference)
+                   VALUES ('NETWORK', 'Connectivity', 'Check Ethernet settings.', 'internal-fixture')"""
+            )
+        self.assertEqual(self.client.get("/student/knowledge").status_code, 302)
+        with self.client.session_transaction() as state:
+            state["user_id"] = 1
+        result = self.client.get("/student/knowledge?q=ethernet&category=NETWORK")
+        self.assertIn(b"Connectivity", result.data)
+        self.assertNotIn(b"Connectivity", self.client.get("/student/knowledge?category=AUDIO").data)
+        detail = self.client.get("/student/knowledge/1")
+        self.assertIn(b"Check Ethernet settings.", detail.data)
+        self.assertNotIn(b"internal-fixture", detail.data)
+        self.assertEqual(self.client.get("/student/knowledge/999").status_code, 404)
+        self.assertEqual(self.client.get("/staff/dashboard?q=fixture").status_code, 403)
+
 
     def login(
         self,

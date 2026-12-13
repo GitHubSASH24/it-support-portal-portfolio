@@ -59,7 +59,7 @@
             <button type="submit">Apply filters</button>
             <a href="{{ url_for(request.endpoint) }}">Clear filters</a>
         </form>
-        <p>{{ matched }} matching tickets</p>
+        <p>{{ matched }} matching {{ 'ticket' if matched == 1 else 'tickets' }}</p>
 
         {% if tickets %}
 

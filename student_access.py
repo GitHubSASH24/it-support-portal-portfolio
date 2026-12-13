@@ -6,6 +6,7 @@ from flask import Blueprint, abort, current_app, g, redirect, render_template, r
 from werkzeug.security import check_password_hash
 from portal_feedback import error_page
 from staff_access import csrf_token, db, validate_post
+from classifier import CATEGORIES
 
 students = Blueprint('students', __name__, url_prefix='/student')
 
@@ -74,6 +75,47 @@ def login():
             return redirect(url_for('request_form'))
         error = 'Unable to sign in with those credentials.'
     return render_template('student_login.html', error=error), 401 if error else 200
+
+
+@students.get('/knowledge')
+@student_required
+def knowledge():
+    query = request.args.get('q', '').strip()[:200]
+    category = request.args.get('category', '')
+    if category and category not in CATEGORIES:
+        abort(400, 'Invalid guide category.')
+    try:
+        guides = db().execute(
+            """
+            SELECT guide_id, category, title FROM knowledge_guides
+            WHERE (? = '' OR category = ?)
+              AND (? = '' OR instr(lower(title), lower(?)) > 0
+                          OR instr(lower(troubleshooting_steps), lower(?)) > 0)
+            ORDER BY category, title, guide_id
+            """,
+            (category, category, query, query, query),
+        ).fetchall()
+    except (sqlite3.Error, RuntimeError):
+        current_app.logger.exception('Unable to list knowledge guides')
+        return error_page('Knowledge guides are temporarily unavailable.', 503)
+    return render_template('knowledge.html', guides=guides, query=query,
+                           category=category, categories=CATEGORIES)
+
+
+@students.get('/knowledge/<int:guide_id>')
+@student_required
+def guide(guide_id):
+    try:
+        row = db().execute(
+            'SELECT category, title, troubleshooting_steps FROM knowledge_guides WHERE guide_id = ?',
+            (guide_id,),
+        ).fetchone()
+    except (sqlite3.Error, RuntimeError):
+        current_app.logger.exception('Unable to load knowledge guide')
+        return error_page('Knowledge guides are temporarily unavailable.', 503)
+    if row is None:
+        abort(404)
+    return render_template('knowledge_guide.html', guide=row)
 
 
 @students.get('/tickets')

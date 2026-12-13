@@ -40,6 +40,21 @@ Install `requirements-ml.txt` into the virtual environment and run `python -m un
 
 The local database and session key are generated in `instance/`, which Git ignores.
 
+## Portfolio walkthrough
+
+1. Sign in as a student and open **Knowledge Base**. Search within article titles and instructions or browse by category.
+2. Submit a request and follow the suggested guidance. The suggestions page also links to the related knowledge articles. Escalate the request if it remains unresolved.
+3. Sign in as IT support. Find the ticket by ID or description and combine status and category filters. The category filter uses the staff correction when one exists. Dashboard totals cover the entire queue.
+4. Update the ticket and sign back in as the student to verify the change in **My Tickets**.
+
+## Evaluation and deployment status
+
+The portfolio demo uses fictional accounts and a small example knowledge base. The optional model requires separate training data. Its usefulness on real requests needs independent evaluation on authorised, de-identified examples. Keep training data separate from evaluation data and record results by category, especially for ambiguous requests.
+
+For usability testing, ask participants to find an article, follow its guidance and escalate an unresolved issue. Record task completion, time and points of confusion. Review guidance relevance separately from classifier accuracy.
+
+Institutional sign-in, external notifications, hosting, backups and monitoring require deployment choices and service access. The included local tests do not establish production readiness.
+
 ## Contributors
 
 - **Wei.S (asd16pode)** designed the portal wireframes and student workflow, developed the student-facing interfaces, and prepared labelled datasets and troubleshooting guides for the original project. Contributed to UI/UX improvements and system testing.
