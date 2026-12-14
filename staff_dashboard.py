@@ -10,7 +10,7 @@ from portal_feedback import error_page
 app = current_app
 dashboard = Blueprint('dashboard', __name__, url_prefix='/staff')
 VALID_CATEGORIES = ('ACCOUNT', 'SOFTWARE', 'NETWORK', 'AUDIO')
-VALID_STATUSES = ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')
+VALID_STATUSES = ('OPEN', 'IN_PROGRESS', 'WAITING_ON_STUDENT', 'RESOLVED', 'CLOSED')
 
 @dashboard.get("/dashboard")
 @staff_required
@@ -221,7 +221,7 @@ def update_ticket(ticket_id):
 
     if new_status not in VALID_STATUSES:
 
-        return error_page("Invalid ticket status. Select OPEN, IN_PROGRESS, RESOLVED or CLOSED.", 400)
+        return error_page("Invalid ticket status.", 400)
 
     try:
 

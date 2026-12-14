@@ -39,6 +39,10 @@ Read-aloud requires a browser that supports speech synthesis and an installed lo
 
 ## Try a complete ticket workflow
 
+Staff can select **Waiting on Student** from the ticket's status menu after asking a follow-up question. The ticket remains visible in its own queue filter. When its student replies, it moves to **In Progress** and staff receive an update.
+
+If a fix fails, the student can open their resolved ticket, select **Reopen ticket**, and submit a reason. The reason appears in the public conversation and the ticket returns to **In Progress**. Both transitions appear in ticket history with the acting user. Reports count **Open** and **In Progress** as active.
+
 1. **As a student**, open **Knowledge Base** and search for Wi-Fi guidance. Submit an issue such as “My laptop connects to Wi-Fi but websites won't load.” Review the suggested guide and escalate the issue if it remains unresolved.
 2. **As IT support**, find the ticket by ID or description. Filter the queue by status, corrected category or assignment. Open the ticket to claim it, set its priority and reply with a published guide. Add a staff-only note and update the ticket status.
 3. **As the student**, check **Updates**, open the conversation and confirm that the public reply and status change are visible. Use **My Tickets** to view or print the ticket receipt.
@@ -57,7 +61,7 @@ py -3 -m venv .venv
 
 On macOS or Linux, create the environment with `python3 -m venv .venv` and run the remaining commands with `.venv/bin/python`.
 
-For an existing installation, stop Flask and back up `instance/support_portal.db` before upgrading. Run `python -m flask --app app upgrade-desk` with your virtual environment's Python in place of `init_db.py`. This adds the help desk schema while preserving existing tickets, accounts and guides. The database and session key are stored in the Git-ignored `instance/` folder.
+For an existing installation, stop Flask and back up `instance/support_portal.db` before upgrading. Run `python -m flask --app app upgrade-desk` with your virtual environment's Python in place of `init_db.py`. Windows Quick Launch also runs this upgrade automatically. The upgrade can be rerun and preserves existing tickets, conversations, accounts and guides while adding the new status. The database and session key are stored in the Git-ignored `instance/` folder.
 
 ## How it works
 

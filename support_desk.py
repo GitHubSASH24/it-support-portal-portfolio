@@ -40,6 +40,9 @@ def conversation(ticket_id, user, is_staff):
         elif action == "reply":
             add_reply(connection, ticket, user["user_id"], is_staff)
             flash("Reply saved.", "success")
+        elif action == "reopen" and not is_staff:
+            add_reply(connection, ticket, user["user_id"], False, reopen=True)
+            flash("Ticket reopened.", "success")
         else:
             abort(400, "Invalid ticket action.")
         return redirect(url_for(endpoint, ticket_id=ticket_id))
@@ -98,7 +101,7 @@ def update_routing(connection, ticket, actor):
             """, (ticket["ticket_id"], actor, old["assignee"], assignee, old["priority"], priority))
 
 
-def add_reply(connection, ticket, actor, is_staff):
+def add_reply(connection, ticket, actor, is_staff, *, reopen=False):
     body = request.form.get("body", "").strip()
     internal = request.form.get("internal") == "1"
     raw_guide = request.form.get("guide_id", "")
@@ -110,9 +113,27 @@ def add_reply(connection, ticket, actor, is_staff):
     if raw_guide and (guide_id is None or not any(g["guide_id"] == guide_id for g in published_guides(connection))):
         abort(400, "Choose a published guide.")
     with connection:
+        connection.execute("BEGIN IMMEDIATE")
+        current = connection.execute("""
+            SELECT t.status, t.user_id, r.assignee FROM tickets t
+            LEFT JOIN desk_routing r USING (ticket_id) WHERE t.ticket_id = ?
+        """, (ticket["ticket_id"],)).fetchone()
+        if current is None or (not is_staff and current["user_id"] != actor):
+            abort(404)
+        if reopen and current["status"] != "RESOLVED":
+            abort(409, "Only resolved tickets can be reopened.")
+        reactivated = not is_staff and current["status"] == "WAITING_ON_STUDENT"
+        reply_body = f"Reopen reason: {body}" if reopen else body
         connection.execute("""
             INSERT INTO desk_replies(ticket_id, author, body, internal, guide_id) VALUES (?, ?, ?, ?, ?)
-        """, (ticket["ticket_id"], actor, body, internal, guide_id))
+        """, (ticket["ticket_id"], actor, reply_body, internal, guide_id))
+        if reopen or reactivated:
+            connection.execute("UPDATE tickets SET status = 'IN_PROGRESS' WHERE ticket_id = ?",
+                               (ticket["ticket_id"],))
+            connection.execute("""
+                INSERT INTO ticket_history(ticket_id, changed_by, field_changed, old_value, new_value)
+                VALUES (?, ?, 'status', ?, 'IN_PROGRESS')
+            """, (ticket["ticket_id"], actor, current["status"]))
         if is_staff and not internal:
             connection.execute("""
                 INSERT INTO desk_notifications(user_id, ticket_id, message) VALUES (?, ?, 'IT support replied')
@@ -120,9 +141,11 @@ def add_reply(connection, ticket, actor, is_staff):
         elif not is_staff:
             connection.execute("""
                 INSERT INTO desk_notifications(user_id, ticket_id, message)
-                SELECT user_id, ?, 'Student replied' FROM users
+                SELECT user_id, ?, ? FROM users
                 WHERE role = 'IT_SUPPORT' AND (? IS NULL OR user_id = ?)
-            """, (ticket["ticket_id"], ticket["assignee"], ticket["assignee"]))
+            """, (ticket["ticket_id"], "Student reopened the ticket" if reopen else
+                  "Student replied; ticket is active again" if reactivated else "Student replied",
+                  current["assignee"], current["assignee"]))
 
 
 @desk.route("/student/tickets/<int:ticket_id>/conversation", methods=["GET", "POST"])
