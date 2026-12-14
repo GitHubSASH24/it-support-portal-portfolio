@@ -185,8 +185,12 @@ def ticket_detail(ticket_id):
     if ticket is None:
         abort(404)
     history = db().execute(
-        'SELECT field_changed, old_value, new_value, changed_at FROM ticket_history WHERE ticket_id = ? ORDER BY history_id',
-        (ticket_id,),
+        """
+        SELECT field_changed, old_value, new_value, changed_at,
+               CASE WHEN changed_by = ? THEN 'You' ELSE 'IT support' END AS actor_label
+        FROM ticket_history WHERE ticket_id = ? ORDER BY history_id
+        """,
+        (g.student_user['user_id'], ticket_id),
     ).fetchall()
     return render_template('student_ticket_detail.html', ticket=ticket, history=history)
 

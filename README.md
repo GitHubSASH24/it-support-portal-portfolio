@@ -41,7 +41,7 @@ Read-aloud requires a browser that supports speech synthesis and an installed lo
 
 Staff can select **Waiting on Student** from the ticket's status menu after asking a follow-up question. The ticket remains visible in its own queue filter. When its student replies, it moves to **In Progress** and staff receive an update.
 
-If a fix fails, the student can open their resolved ticket, select **Reopen ticket**, and submit a reason. The reason appears in the public conversation and the ticket returns to **In Progress**. Both transitions appear in ticket history with the acting user. Reports count **Open** and **In Progress** as active.
+If a fix fails, the student can open their resolved ticket, select **Reopen ticket**, and submit a reason. The reason appears in the public conversation and the ticket returns to **In Progress**. The student's **Ticket updates** view labels their own changes **You** and staff changes **IT support**. Reports count **Open** and **In Progress** as active.
 
 1. **As a student**, open **Knowledge Base** and search for Wi-Fi guidance. Submit an issue such as “My laptop connects to Wi-Fi but websites won't load.” Review the suggested guide and escalate the issue if it remains unresolved.
 2. **As IT support**, find the ticket by ID or description. Filter the queue by status, corrected category or assignment. Open the ticket to claim it, set its priority and reply with a published guide. Add a staff-only note and update the ticket status.
