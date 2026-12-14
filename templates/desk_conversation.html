@@ -2,6 +2,10 @@
 {% block content %}
 <div class="desk-section">
 <h2>Conversation for ticket #{{ ticket.ticket_id }}</h2>
+<p>Status: {{ ticket.status|replace('_', ' ')|title }}</p>
+{% if not is_staff and ticket.status == 'WAITING_ON_STUDENT' %}
+<p>IT support is waiting for your reply. Reply below to return the ticket to the active queue.</p>
+{% endif %}
 <p><a href="{{ url_for('dashboard.ticket_detail' if is_staff else 'students.ticket_detail', ticket_id=ticket.ticket_id) }}">Back to ticket</a></p>
 {% if is_staff %}
 <section class="desk-panel">
@@ -49,10 +53,11 @@
     {% else %}
     <p>No replies yet.</p>
     {% endfor %}
+    {% set may_reopen = not is_staff and ticket.status == 'RESOLVED' %}
     <form method="post" class="desk-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="hidden" name="action" value="reply">
-        <p><label for="reply-body">Reply</label></p>
+        <input type="hidden" name="action" value="{{ 'reopen' if may_reopen else 'reply' }}">
+        <p><label for="reply-body">{{ 'Reason for reopening' if may_reopen else 'Reply' }}</label></p>
         <textarea id="reply-body" name="body" required maxlength="5000" rows="4"></textarea>
         {% if is_staff %}
         <p><label><input type="checkbox" name="internal" value="1"> Staff-only note</label></p>
@@ -63,7 +68,7 @@
             </select>
         </label></p>
         {% endif %}
-        <button type="submit">Save reply</button>
+        <button type="submit">{{ 'Reopen ticket' if may_reopen else 'Save reply' }}</button>
     </form>
 </section>
 </div>

@@ -2,7 +2,9 @@
 import sqlite3
 import csv
 from pathlib import Path
+from contextlib import closing
 from werkzeug.security import generate_password_hash
+from database_schema import apply_schema
 
 BASE_DIR = Path(__file__).resolve().parent
 DB_DIR = BASE_DIR / "instance"
@@ -11,13 +13,8 @@ GUIDES_PATH = BASE_DIR / "data" / "troubleshooting_guides.csv"
 
 DB_DIR.mkdir(exist_ok=True)
 
-with sqlite3.connect(DB_PATH) as conn:
-    conn.execute("PRAGMA foreign_keys = ON")
-
-    schema = (BASE_DIR / "schema.sql").read_text(
-        encoding="utf-8"
-    )
-    conn.executescript(schema)
+with closing(sqlite3.connect(DB_PATH)) as conn, conn:
+    apply_schema(conn)
 
     demo_users = [
         ("Demo Student", "student@example.com", "STUDENT"),

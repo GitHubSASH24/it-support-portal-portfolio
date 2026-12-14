@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS tickets (
 
     status TEXT NOT NULL DEFAULT 'OPEN'
         CHECK (status IN
-            ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')),
+            ('OPEN', 'IN_PROGRESS', 'WAITING_ON_STUDENT', 'RESOLVED', 'CLOSED')),
 
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -169,9 +169,11 @@ CREATE TABLE IF NOT EXISTS desk_notifications (
 CREATE INDEX IF NOT EXISTS idx_desk_notifications_user
     ON desk_notifications(user_id, read_at, notification_id);
 
-CREATE TRIGGER IF NOT EXISTS desk_notify_status
+DROP TRIGGER IF EXISTS desk_notify_status;
+CREATE TRIGGER desk_notify_status
 AFTER INSERT ON ticket_history
 WHEN NEW.field_changed = 'status' AND NEW.new_value IS NOT NULL AND NEW.old_value IS NOT NEW.new_value
+    AND EXISTS (SELECT 1 FROM users WHERE user_id = NEW.changed_by AND role = 'IT_SUPPORT')
 BEGIN
     INSERT INTO desk_notifications(user_id, ticket_id, message)
     SELECT user_id, ticket_id, 'Ticket status changed to ' || replace(NEW.new_value, '_', ' ')

@@ -111,12 +111,11 @@ def upgrade_desk():
     """Add help desk tables to an existing portal database."""
     from contextlib import closing
     import click
+    from database_schema import apply_schema
     if not DATABASE.is_file():
         raise click.ClickException("Run python init_db.py to create a fresh database.")
     with closing(sqlite3.connect(DATABASE)) as db:
-        db.executescript("BEGIN IMMEDIATE;\n" +
-                         (Path(app.root_path) / "schema.sql").read_text(encoding="utf-8") +
-                         "\nCOMMIT;")
+        apply_schema(db)
     click.echo("Help desk schema is ready.")
 
 

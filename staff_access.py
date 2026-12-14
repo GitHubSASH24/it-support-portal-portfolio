@@ -118,7 +118,7 @@ def update_status(ticket_id):
     if set(request.form) - {'csrf_token', 'status'}:
         abort(400, 'Unexpected ticket-update fields.')
     status = request.form.get('status')
-    if status not in {'OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'}:
+    if status not in {'OPEN', 'IN_PROGRESS', 'WAITING_ON_STUDENT', 'RESOLVED', 'CLOSED'}:
         abort(400, 'Invalid ticket status.')
     try:
         connection = db()

@@ -225,6 +225,52 @@ class StaffDashboardTests(unittest.TestCase):
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertEqual(self.query("SELECT role FROM users WHERE email = 'new.staff@example.test'")[0]['role'], 'IT_SUPPORT')
 
+    def test_waiting_reply_and_owner_reopen(self):
+        self.login()
+        token = self.csrf()
+        staff_status = f"/staff/tickets/{self.ticket_id}/status"
+        path = f"/student/tickets/{self.ticket_id}/conversation"
+        staff_path = f"/staff/tickets/{self.ticket_id}/conversation"
+        student = portal.app.test_client()
+        with student.session_transaction() as state:
+            state.update(user_id=1, csrf_token=token)
+
+        def staff_set(status):
+            return self.client.post(staff_status, data=dict(csrf_token=token, status=status))
+
+        def student_post(action, body):
+            return student.post(path, data=dict(csrf_token=token, action=action, body=body))
+
+        self.assertEqual(staff_set("WAITING_ON_STUDENT").status_code, 302)
+        self.assertIn(b"Waiting On Student", student.get(path).data)
+        self.assertEqual(self.client.post(staff_path, data=dict(
+            csrf_token=token, action="reply", body="Private note", internal="1"
+        )).status_code, 302)
+        self.assertEqual(self.query("SELECT status FROM tickets")[0][0], "WAITING_ON_STUDENT")
+        self.assertEqual(student_post("reply", "My Wi-Fi drops every hour.").status_code, 302)
+        self.assertEqual(student_post("reopen", "Still broken").status_code, 409)
+        self.assertEqual(staff_set("RESOLVED").status_code, 302)
+        self.assertEqual(student_post("reopen", "  ").status_code, 400)
+        with closing(sqlite3.connect(self.db_path)) as conn, conn:
+            stranger = conn.execute("""
+                INSERT INTO users(full_name,email,password_hash,role)
+                VALUES ('Other student','other@example.test','unused','STUDENT')
+            """).lastrowid
+        with student.session_transaction() as state:
+            state["user_id"] = stranger
+        self.assertEqual(student_post("reopen", "Not my ticket").status_code, 404)
+        with student.session_transaction() as state:
+            state["user_id"] = 1
+        self.assertEqual(student_post("reopen", "The problem returned.").status_code, 302)
+        self.assertEqual(student_post("reopen", "Duplicate submit").status_code, 409)
+        self.assertEqual(self.query("SELECT status FROM tickets")[0][0], "IN_PROGRESS")
+        self.assertEqual([tuple(row) for row in self.query("""
+            SELECT changed_by, old_value, new_value FROM ticket_history ORDER BY history_id
+        """)], [(3, "OPEN", "WAITING_ON_STUDENT"), (1, "WAITING_ON_STUDENT", "IN_PROGRESS"),
+                (3, "IN_PROGRESS", "RESOLVED"), (1, "RESOLVED", "IN_PROGRESS")])
+        self.assertIn(b"The problem returned.", student.get(path).data)
+        self.assertIn(b"Student reopened the ticket", self.client.get("/staff/updates").data)
+
     def test_help_desk_workflow(self):
         staff_path = f"/staff/tickets/{self.ticket_id}/conversation"
         student_path = f"/student/tickets/{self.ticket_id}/conversation"
