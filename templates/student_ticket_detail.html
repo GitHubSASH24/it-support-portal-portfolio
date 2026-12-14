@@ -7,5 +7,5 @@
 <p>Created: {{ ticket['created_at'] }}</p><p>Last updated: {{ ticket['updated_at'] }}</p></section>
 <p><a class="button" href="{{ url_for('students.ticket_receipt', ticket_id=ticket['ticket_id']) }}">View / Print Ticket Receipt</a></p>
 <p><a class="button" href="{{ url_for('desk.student_conversation', ticket_id=ticket.ticket_id) }}">{{ 'Reopen ticket' if ticket.status == 'RESOLVED' else 'Open conversation' }}</a></p>
-<h3>Ticket updates</h3>{% for entry in history %}<section><p>{{ entry['changed_at'] }} — {{ entry['field_changed']|replace('_', ' ') }}: {{ entry['old_value'] or 'Not set' }} → {{ entry['new_value'] }}</p></section>
+<h3>Ticket updates</h3>{% for entry in history %}<section><p>{{ entry['changed_at'] }} UTC — <strong>{{ entry['actor_label'] }}</strong> — {{ entry['field_changed']|replace('_', ' ') }}: {{ entry['old_value'] or 'Not set' }} → {{ entry['new_value'] }}</p></section>
 {% else %}<p>No staff updates yet.</p>{% endfor %}<a class="button" href="{{ url_for('students.tickets') }}">Back to My Tickets</a>{% endblock %}

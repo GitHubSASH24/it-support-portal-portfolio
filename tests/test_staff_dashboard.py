@@ -269,6 +269,10 @@ class StaffDashboardTests(unittest.TestCase):
         """)], [(3, "OPEN", "WAITING_ON_STUDENT"), (1, "WAITING_ON_STUDENT", "IN_PROGRESS"),
                 (3, "IN_PROGRESS", "RESOLVED"), (1, "RESOLVED", "IN_PROGRESS")])
         self.assertIn(b"The problem returned.", student.get(path).data)
+        history_page = student.get(f"/student/tickets/{self.ticket_id}").data
+        self.assertIn("<strong>IT support</strong> — status: OPEN → WAITING_ON_STUDENT".encode(), history_page)
+        self.assertIn("<strong>You</strong> — status: WAITING_ON_STUDENT → IN_PROGRESS".encode(), history_page)
+        self.assertIn("<strong>You</strong> — status: RESOLVED → IN_PROGRESS".encode(), history_page)
         self.assertIn(b"Student reopened the ticket", self.client.get("/staff/updates").data)
 
     def test_help_desk_workflow(self):
